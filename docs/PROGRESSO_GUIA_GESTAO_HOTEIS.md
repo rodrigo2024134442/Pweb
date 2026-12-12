@@ -1,6 +1,14 @@
-# Progresso do guia: Gestão de Hotéis (backoffice)
+# Progresso dos guias: Gestão de Hotéis, RESTfulAPI e Frontend
 
-Lista de todos os passos do guia **`MyHotels_Gestao_Guia.html`** ("MyHotels: Gestão de Hotéis, passo a passo"), para o grupo saber, a qualquer momento, em que passo está o projeto e quem está a fazer o quê.
+Lista de todos os passos dos três guias da pasta `docs`, para o grupo saber, a qualquer momento, em que passo está o projeto e quem está a fazer o quê:
+
+| Guia | Aplicação | Pré-requisito |
+|---|---|---|
+| `MyHotels_Gestao_Guia.html` | Gestão de Hotéis (backoffice), solução `MyHotels` | nenhum |
+| `MyHotels_API_Guia.html` | RESTfulAPI (ficha 6), solução `MyHotelsAPI` | Gestão até à secção 4 (base de dados criada e com dados) |
+| `MyHotels_Frontend_Guia.html` | Frontend: MAUI + Web + 4 RCL (ficha 7), solução `MyHotelsAPI` | API até à secção 2.l |
+
+Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de pedir saiu do trabalho (modos de disponibilização, preço base + percentagem). O logótipo está em `docs/logo`.
 
 ---
 
@@ -8,9 +16,9 @@ Lista de todos os passos do guia **`MyHotels_Gestao_Guia.html`** ("MyHotels: Ges
 
 | | |
 |---|---|
-| **Passo atual** | Secção 2 concluída e revista |
-| **Próximo passo** | 3.a AppConfig |
-| **Última atualização** | 2026-10-26 |
+| **Passo atual** | Secções 1 a 5 feitas; a seguir: **6.0 / 6.1** (páginas CRUD: Categorias) |
+| **Próximo passo** | Aplicar as alterações da V2 às entidades e ao contexto; depois 3.a AppConfig |
+| **Última atualização** | 2026-11-25 (enunciado V2: sem modos e com um só preço; API com CRUD na solução `MyHotelsAPI`; logótipo) |
 | **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), ainda não criada |
 | **Projeto criado para** | SQL Server LocalDB (a pasta `Data/Migrations` do template fica) |
 
@@ -18,7 +26,9 @@ Lista de todos os passos do guia **`MyHotels_Gestao_Guia.html`** ("MyHotels: Ges
 
 ### 🔔 Lembretes em aberto
 
-- [ ] Debater com o professor e com o colega se o **NIF** fica no `ApplicationUser` (decidir antes do passo 4.a). Ver a sessão 02.
+- [x] O **NIF** fica no `ApplicationUser` (decidido a 2026-12-12, Marco): já está no código desde o 2.3, como na ficha 5, e a ficha 8 também o mantém na tabela de utilizadores.
+- [x] Decisões da **versão 2 do enunciado** (2026-11-25, Marco): sai o que a V2 não pede (modos de disponibilização, preço base + percentagem); a API segue a ficha 6 (CRUD); duas soluções (`MyHotels` e `MyHotelsAPI`, com o frontend). Ver a sessão 03.
+- [ ] Contar ao colega as decisões da V2 e a nova organização em duas soluções.
 - [ ] **Reler o porquê de cada entidade** (guia: secção 2.1 e blocos "Porquê" das secções 2.2 e 2.3), a pensar na defesa.
 
 > Quando um lembrete estiver resolvido, marcar `[x]` e escrever a decisão no registo da sessão em que foi tomada.
@@ -73,42 +83,42 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 | 1.a | Solução `MyHotels` + projeto `GestaoHoteis` (Aplicativo Web Blazor, .NET 8, Contas Individuais, Servidor, Global) | `MyHotels.sln`, `GestaoHoteis.csproj` | ✅ | Marco | 2026-10-25 | Criado para LocalDB |
 | 1.b | Apagar `Counter`, `Weather`, `Error` e `Auth` | `Components/Pages/` | ✅ | Marco | 2026-10-25 | Só ficou `Home.razor` |
 | 1.c | Instalar a QuickGrid (`Microsoft.AspNetCore.Components.QuickGrid.EntityFrameworkAdapter` 8.0.31); connection string `Database=MyHotelsPWeb` | `GestaoHoteis.csproj`, `appsettings.json` | ✅ | Marco | 2026-10-26 | QuickGrid 8.0.31 instalada |
-| 1.d | Ícones em `wwwroot/img`; imagens de exemplo em `wwwroot/img/seed` | `wwwroot/img/`, `wwwroot/img/seed/` | ✅ | Claude | 2026-10-26 | 7 ícones + 11 imagens (5 hotéis, 6 categorias), em PNG com fundo transparente, convertidos do canvas "MyHotels Imagens" |
+| 1.d | Ícones em `wwwroot/img`; imagens de exemplo em `wwwroot/img/seed`; logótipo | `wwwroot/img/`, `wwwroot/img/seed/`, `wwwroot/favicon.png` | ✅ | Claude | 2026-11-25 | 7 ícones + 11 imagens (2026-10-26); logótipo (`logo-myhotels.png`, `logo-myhotels-branco.png`) e `favicon.png` novo (2026-11-25), do mesmo canvas |
 
 ### Secção 2: Modelo de dados
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
 | 2.1 | Ler o MER e a tabela das relações (entregável do enunciado) | (nenhum) | ✅ | Marco | 2026-10-26 | |
-| 2.2 | Pasta `Entities` com as 9 entidades | `Entities/Estados.cs`, `Morada.cs`, `Hotel.cs`, `Categoria.cs`, `ModoDisponibilizacao.cs`, `Alojamento.cs`, `Reserva.cs`, `ReservaItem.cs`, `Pagamento.cs` | 🔍 | Marco | 2026-10-26 | Revisto: o `Estados.cs` estava por preencher e a pasta `Entities` estava dentro de `Data`; ambos corrigidos |
-| 2.3 | Utilizador, perfis e contexto | `Data/ApplicationUser.cs`, `Data/Perfis.cs` (novo), `Data/ApplicationDbContext.cs` | 🔍 | Marco | 2026-10-26 | Revisto: `ApplicationUser.cs` e `ApplicationDbContext.cs` estavam em ANSI; convertidos para UTF-8. Compila com 0 erros e 0 avisos |
+| 2.2 | Pasta `Entities` com as 8 entidades | `Entities/Estados.cs`, `Morada.cs`, `Hotel.cs`, `Categoria.cs`, `Alojamento.cs`, `Reserva.cs`, `ReservaItem.cs`, `Pagamento.cs` | 🔍 | Marco | 2026-10-26 | Revisto em 2026-10-26. **V2** aplicada pelo Claude a 2026-12-12: `ModoDisponibilizacao.cs` apagado; `Alojamento.cs` (um só `Preco`) e `ReservaItem.cs` iguais ao guia; compila 0/0 |
+| 2.3 | Utilizador, perfis e contexto | `Data/ApplicationUser.cs`, `Data/Perfis.cs` (novo), `Data/ApplicationDbContext.cs` | 🔍 | Marco | 2026-10-26 | Revisto em 2026-10-26. **V2** aplicada pelo Claude a 2026-12-12: `ApplicationDbContext.cs` igual ao guia (sem modos, sem coluna calculada); compila 0/0 |
 
 ### Secção 3: Serviços, dados iniciais e arranque
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 3.a | `AppConfig` | `AppConfig.cs` | ⬜ | | | |
-| 3.b | Serviços: 5 interfaces + 5 classes | `Interfaces/I*Service.cs`, `Services/*Service.cs` (Imagens, Mensagens, Reservas, Pagamentos, Utilizadores) | ⬜ | | | |
-| 3.c | Dados iniciais e de demonstração | `Data/Inicializacao.cs` | ⬜ | | | |
-| 3.d | `Program.cs` completo (gravar em UTF-8) | `Program.cs` | ⬜ | | | Verificar: compila com zero erros |
+| 3.a | `AppConfig` | `AppConfig.cs` | 🔍 | Marco | 2026-12-12 | Igual ao guia |
+| 3.b | Serviços: 5 interfaces + 5 classes | `Interfaces/I*Service.cs`, `Services/*Service.cs` (Imagens, Mensagens, Reservas, Pagamentos, Utilizadores) | ✅ | Claude | 2026-12-12 | Copiados do guia a pedido do Marco |
+| 3.c | Dados iniciais e de demonstração | `Data/Inicializacao.cs` | ✅ | Claude | 2026-12-12 | Copiado do guia a pedido do Marco |
+| 3.d | `Program.cs` completo (gravar em UTF-8) | `Program.cs` | ✅ | Claude | 2026-12-12 | Copiado do guia (UTF-8 com assinatura); compila com 0 erros e 0 avisos |
 
 ### Secção 4: Base de dados
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 4.a | `Add-Migration BDInicial` + `Update-Database` | `Data/Migrations/<data>_BDInicial.cs` | ⬜ | | | **Só uma pessoa** cria a migration. Verificar: 16 tabelas |
-| 4.b | Primeiro arranque (F5): dados de exemplo | (base de dados) | ⬜ | | | Verificar: 5 hotéis, 23 alojamentos, 9 reservas, 10 linhas, 9 pagamentos, 6 utilizadores |
+| 4.a | `Add-Migration BDInicial` + `Update-Database` | `Data/Migrations/<data>_BDInicial.cs` | 🔍 | Marco | 2026-12-12 | `20261212161654_BDInicial`. **Só uma pessoa** cria a migration. Verificado: 15 tabelas, as 3 restrições `CK_Alojamentos_*` |
+| 4.b | Primeiro arranque (F5): dados de exemplo | (base de dados) | 🔍 | Marco | 2026-12-12 | Verificado: 5 hotéis, 23 alojamentos (todos com imagem), 9 reservas, 10 linhas, 9 pagamentos, 6 utilizadores, 3 perfis; 1.º alojamento 114.00 € e 12 unidades |
 
 ### Secção 5: Layout, menu e componentes partilhados
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 5.a | `Routes.razor` (Acesso negado vs. login) | `Components/Routes.razor` | ⬜ | | | |
-| 5.b | Componentes partilhados | `Components/Shared/Aviso.razor`, `Confirmacao.razor` | ⬜ | | | |
-| 5.c | `_Imports.razor` | `Components/_Imports.razor` | ⬜ | | | |
-| 5.d | Layout: MainLayout, TopBar (novo) e NavMenu, com os `.razor.css` | `Components/Layout/*` | ⬜ | | | Limpar e recompilar a solução depois de mexer em CSS |
-| 5.e | Painel (Home) e Sobre | `Components/Pages/Home.razor`, `Sobre.razor` | ⬜ | | | |
-| 5.f | Login: só entram contas ativas | `Components/Account/Pages/Login.razor` (2 excertos) | ⬜ | | | Verificar: `cliente3` não entra |
+| 5.a | `Routes.razor` (Acesso negado vs. login) | `Components/Routes.razor` | 🔍 | Marco | 2026-12-12 | Igual ao guia |
+| 5.b | Componentes partilhados | `Components/Shared/Aviso.razor`, `Confirmacao.razor` | ✅ | Claude | 2026-12-12 | Copiados do guia |
+| 5.c | `_Imports.razor` | `Components/_Imports.razor` | 🔍 | Marco | 2026-12-12 | Igual ao guia |
+| 5.d | Layout: MainLayout, TopBar (novo) e NavMenu, com os `.razor.css` | `Components/Layout/*` | ✅ | Claude | 2026-12-12 | Copiados do guia (6 ficheiros); compila com 0 erros e 0 avisos. Limpar e recompilar a solução depois de mexer em CSS |
+| 5.e | Painel (Home) e Sobre | `Components/Pages/Home.razor`, `Sobre.razor` | 🔍 | Marco | 2026-12-12 | Iguais ao guia |
+| 5.f | Login: só entram contas ativas | `Components/Account/Pages/Login.razor` (2 excertos) | 🔍 | Marco | 2026-12-12 | Os 2 excertos estão no sítio. Verificar no browser: `cliente3` não entra |
 
 ### Secção 6: Páginas CRUD
 
@@ -116,11 +126,10 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 |---|---|---|---|---|---|---|
 | 6.0 | Ler como se usa o scaffolding (gerar, substituir logo os 5 ficheiros, compilar) | (nenhum) | ⬜ | | | Depois do 1.º scaffolding, comparar o `Program.cs` com o da secção 3.d |
 | 6.1 | Categorias | `Components/Pages/CategoriaPages/` (Index, Create, Edit, Details, Delete) | ⬜ | | | |
-| 6.2 | Modos de disponibilização | `Components/Pages/ModoDisponibilizacaoPages/` (5 ficheiros) | ⬜ | | | |
-| 6.3 | Hotéis | `Components/Pages/HotelPages/` (5 ficheiros) | ⬜ | | | |
-| 6.4 | Alojamentos | `Components/Pages/AlojamentoPages/` (5 ficheiros) | ⬜ | | | Atenção à ordem em `AplicaFiltros` |
-| 6.5 | Preços e stocks | `AlojamentoPages/Precos.razor` | ⬜ | | | |
-| 6.6 | Só listagem | `AlojamentoPages/Listagens.razor` | ⬜ | | | |
+| 6.2 | Hotéis | `Components/Pages/HotelPages/` (5 ficheiros) | ⬜ | | | |
+| 6.3 | Alojamentos | `Components/Pages/AlojamentoPages/` (5 ficheiros) | ⬜ | | | Atenção à ordem em `AplicaFiltros` |
+| 6.4 | Preços e stocks | `AlojamentoPages/Precos.razor` | ⬜ | | | |
+| 6.5 | Só listagem | `AlojamentoPages/Listagens.razor` | ⬜ | | | |
 
 ### Secção 7: Reservas e pagamentos
 
@@ -146,11 +155,52 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 
 ---
 
-## Depois do backoffice
+## Guia da RESTfulAPI (`MyHotels_API_Guia.html`)
 
-O enunciado pede mais duas aplicações, na mesma solução `MyHotels`. Não fazem parte deste guia:
+| Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
+|---|---|---|---|---|---|---|
+| 0 | Ler: arquitetura, endpoints (CRUD da ficha 6 + destaque + disponibilidade), diferenças da ficha 6 | (nenhum) | ⬜ | | | |
+| 1.a | Solução **nova** `MyHotelsAPI` (pasta `MyHotelsAPI` do repositório) com o projeto `RESTfulAPI` (API Web ASP.NET Core, .NET 8, **Usar controles**) | `MyHotelsAPI.sln`, `RESTfulAPI.csproj` | ⬜ | | | Anotar a porta https do `launchSettings.json` |
+| 1.b | Correr e ver o Swagger do template | | ⬜ | | | |
+| 2.a | Apagar `WeatherForecast*` e `RESTfulAPI.http` | | ⬜ | | | |
+| 2.b | Pastas, pacotes (SqlServer, Identity.EntityFrameworkCore 8.0.31), documentação XML | `RESTfulAPI.csproj` | ⬜ | | | |
+| 2.c | 8 entidades (cópias das da Gestão) | `Entities/*` | ⬜ | | | |
+| 2.d | `ApplicationUser`, `AppDbContext`, `VerificacaoBaseDados` | `Data/*` | ⬜ | | | |
+| 2.e | 14 DTOs (6 de saída, 8 de entrada) | `DTOs/*` | ⬜ | | | |
+| 2.f | 3 Mappers (ToDto, ToEntity, AplicarEm) | `Mappers/*` | ⬜ | | | |
+| 2.g | 6 Repositories | `Repositories/*` | ⬜ | | | |
+| 2.h | Erros (2) e Services (8, com o `Imagens`) | `Erros/*`, `Services/*` | ⬜ | | | |
+| 2.i | Connection string igual à da Gestão | `appsettings.json` | ⬜ | | | |
+| 2.j | `Program.cs` | `Program.cs` | ⬜ | | | 6 `AddScoped` |
+| 2.k | 4 Controllers | `Controllers/*` | ⬜ | | | |
+| 2.l | Compilar e executar | | ⬜ | | | Verificar: "Base de dados verificada", 19 operações em 10 endereços |
+| 3.a | Roteiro de testes no Swagger (34 pedidos: leitura, criar, alterar, apagar) | | ⬜ | | | |
+| 3.b | Dev Tunnel persistente e público | | ⬜ | | | Cada um cria o seu; desligar quando não for preciso (sem login, o CRUD está aberto) |
+| 3.c | Coleção do Postman (local e túnel) | | ⬜ | | | |
 
-| Aplicação | Estado |
+## Guia do Frontend (`MyHotels_Frontend_Guia.html`)
+
+| Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
+|---|---|---|---|---|---|---|
+| 1.a–1.b | Projeto `MyHotelsMAUI` (MAUI Blazor Hybrid, .NET 8) na solução `MyHotelsAPI`; correr em Windows | | ⬜ | | | |
+| 2.a–2.b | Projeto `MyHotelsBlazor` (Web, .NET 8, Servidor, **Global**) | | ⬜ | | | |
+| 3.a–3.b | 4 RCL (`RCLAPI`, `RCLComum`, `RCLAlojamentos`, `RCLReservas`), sem "Páginas e visualizações de suporte"; limpar exemplos | | ⬜ | | | |
+| 4.a | Referências entre projetos (só para baixo) | `.csproj` | ⬜ | | | |
+| 4.b | `Microsoft.Extensions.Http` 8.0.1 no MAUI | `MyHotelsMAUI.csproj` | ⬜ | | | |
+| 4.c–4.d | CSS, ícone, menu e logótipo para a `RCLComum`; caminhos `_content/RCLComum/` | `index.html`, `App.razor`, `RCLComum/wwwroot/` | ⬜ | | | Logótipo e favicon de `docs/logo` |
+| 4.e | `AppConfig` (porta da API / túnel) | `RCLAPI/AppConfig.cs` | ⬜ | | | Combinar a porta com o colega |
+| 4.f | Os 6 `_Imports.razor` | | ⬜ | | | |
+| 4.g | Menu e páginas provisórias | `NavMenu.razor`, `AlojamentosComponent`, `ReservasComponent` | ⬜ | | | |
+| 4.h–4.j | `Routes.razor` (2), `Program.cs`, `MauiProgram.cs` | | ⬜ | | | |
+| 4.k | Pasta `images` e Home | `wwwroot/images/myhotels.png` (= `docs/logo/logo-myhotels.png`), `Home.razor` (2) | ⬜ | | | |
+| 4.l | `EstadoApi` (teste de ligação à API) | `RCLAPI/EstadoApi.razor` | ⬜ | | | |
+| 4.m | Ícone e ecrã de arranque do MAUI com o logótipo | `Resources/AppIcon/appiconfg.svg`, `Resources/Splash/splash.svg`, `MyHotelsMAUI.csproj` | ⬜ | | | Cor `#12355B` |
+| 5.a–5.c | Correr: Web, Windows, Android (com túnel), tudo ao mesmo tempo | | ⬜ | | | Verificar: EstadoApi verde |
+
+## Depois destes guias
+
+| O quê | Estado |
 |---|---|
-| API RESTful (Swagger, Identity, JWT) | ⬜ |
-| Frontend (Blazor Web + MAUI Blazor Hybrid + RCL) | ⬜ |
+| API: Identity + JWT (registo, login), `[Authorize]` no CRUD do catálogo, `POST /api/reservas`, as minhas reservas | ⬜ |
+| Frontend: DTOs e serviços na `RCLAPI`; catálogo, frisos (máx. 3), destaque, pesquisa, detalhe; reservas | ⬜ |
+| Relatório (regras de negócio das três aplicações), PDF e ZIP de entrega | ⬜ |

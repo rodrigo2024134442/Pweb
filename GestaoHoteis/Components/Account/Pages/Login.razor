@@ -9,6 +9,8 @@
 @inject ILogger<Login> Logger
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
+@* Acrescentado: para ler o Estado do utilizador antes de o deixar entrar. *@
+@inject UserManager<ApplicationUser> UserManager
 
 <PageTitle>Log in</PageTitle>
 
@@ -87,6 +89,17 @@
 
     public async Task LoginUser()
     {
+        // Acrescentado (regra de negócio): só entra quem estiver Activo.
+        // Pendente: ainda não foi aprovado. Inactivo: foi desativado.
+        var utilizador = await UserManager.FindByEmailAsync(Input.Email);
+        if (utilizador is not null && utilizador.Estado != EstadoUtilizador.Activo)
+        {
+            errorMessage = utilizador.Estado == EstadoUtilizador.Pendente
+                ? "Erro: a conta ainda não foi aprovada por um funcionário."
+                : "Erro: a conta está desativada.";
+            return;
+        }
+        
         // This doesn't count login failures towards account lockout
         // To enable password failures to trigger account lockout, set lockoutOnFailure: true
         var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);

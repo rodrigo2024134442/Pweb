@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyHotels Frontend</title>
+<style>
+:root {
+  --ink: #1E1B2E; --text: #3A3648; --muted: #7A7590; --purple: #512BD4; --orange: #E0782F;
+  --bg: #FFFFFF; --panel: #F4F3F7; --lav: #EFEBFB; --line: #DCD3F7; --peach: #FDF1E8;
+  --code: #0d1117; --codeTx: #E6EDF3;
+  --ok: #1E8A4C; --okBg: #E6F4EC; --mv: #C2621B; --mvBg: #FDF1E8; --del: #C2412D; --delBg: #FBE9E6;
+  --boxBg: #FFFFFF; --boxHead: #12355b; --boxHeadTx: #FFFFFF; --rel: #7A7590;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #F1EEFA; --text: #D8D3E8; --muted: #A39DBB; --purple: #B7A8F0; --orange: #F0A060;
+    --bg: #17151F; --panel: #221F2E; --lav: #262238; --line: #3A3553; --peach: #2E2420;
+    --ok: #6FD49A; --okBg: #1C3327; --mv: #F2A363; --mvBg: #3A2A1C; --del: #F2836F; --delBg: #3B221E;
+    --boxBg: #221F2E; --boxHead: #2b4f7a; --boxHeadTx: #FFFFFF; --rel: #A39DBB;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #F1EEFA; --text: #D8D3E8; --muted: #A39DBB; --purple: #B7A8F0; --orange: #F0A060;
+  --bg: #17151F; --panel: #221F2E; --lav: #262238; --line: #3A3553; --peach: #2E2420;
+  --ok: #6FD49A; --okBg: #1C3327; --mv: #F2A363; --mvBg: #3A2A1C; --del: #F2836F; --delBg: #3B221E;
+  --boxBg: #221F2E; --boxHead: #2b4f7a; --boxHeadTx: #FFFFFF; --rel: #A39DBB;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+header { background: #1E1B2E; color: #fff; padding: 28px 24px; }
+header .kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #B7A8F0; font-weight: 700; }
+header h1 { margin: 6px 0 0; font-size: 28px; line-height: 1.2; }
+header p { margin: 8px 0 0; color: #D8D3E8; max-width: 80ch; }
+.wrap { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 40px; max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 24px 0; font-size: 14px; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav > ul > li { margin-top: 10px; }
+nav > ul > li > a { font-weight: 700; color: var(--ink); }
+nav ul ul { padding-left: 12px; border-left: 2px solid var(--line); margin-top: 4px; }
+nav ul ul a { color: var(--muted); }
+nav a { display: block; padding: 2px 0; text-decoration: none; }
+nav a:hover, nav a.active { color: var(--purple); }
+main { padding: 16px 0 80px; min-width: 0; max-width: 880px; }
+h2 { color: var(--ink); font-size: 24px; margin: 48px 0 12px; padding-top: 8px; border-top: 3px solid var(--purple); }
+h3 { color: var(--ink); font-size: 19px; margin: 36px 0 8px; }
+h4 { color: var(--purple); font-size: 16px; margin: 28px 0 8px; }
+a { color: var(--purple); }
+p, li { max-width: 78ch; }
+code { font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: .9em; }
+p code, li code, td code, .passo code, figcaption code { background: var(--lav); color: var(--purple); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+td code { white-space: nowrap; }
+p.lbl { padding: 10px 14px; border-radius: 6px; border-left: 4px solid var(--purple); background: var(--lav); }
+p.what { background: none; border-left: 0; padding: 0; color: var(--ink); font-size: 17px; }
+p.warn { background: var(--peach); border-left-color: var(--orange); }
+p.warn > strong:first-child { color: var(--orange); }
+p.check { background: var(--okBg); border-left-color: var(--ok); }
+p.check > strong:first-child { color: var(--ok); }
+p.note { background: var(--panel); border-left-color: var(--muted); }
+p.why > strong:first-child { color: var(--purple); }
+p.file { margin: 22px 0 6px; font-size: 14px; color: var(--muted); }
+p.file > code:first-child { background: none; color: var(--ink); font-weight: 700; padding: 0; font-size: 14px; }
+.passo { display: grid; grid-template-columns: 150px minmax(0, 1fr); margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 15px; }
+.passo .k { background: var(--panel); color: var(--muted); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.passo .v { padding: 8px 12px; border-bottom: 1px solid var(--line); min-width: 0; }
+.passo .k:nth-last-child(2), .passo .v:last-child { border-bottom: 0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 10px; border-radius: 999px; }
+.b-criar, .b-pasta { background: var(--okBg); color: var(--ok); }
+.b-alterar { background: var(--mvBg); color: var(--mv); }
+.b-apagar { background: var(--delBg); color: var(--del); }
+.b-executar, .b-compilar, .b-copiar, .b-ver { background: var(--lav); color: var(--purple); }
+.codebox { position: relative; margin: 8px 0 18px; }
+.hl { background: var(--code); border-radius: 8px; overflow-x: auto; }
+.hl pre { margin: 0; padding: 16px 18px; font-size: 13.5px; line-height: 20px; color: var(--codeTx); width: max-content; min-width: 100%; }
+.copy { position: absolute; top: 8px; right: 8px; border: 1px solid #4A4466; background: #2C2842; color: #ECE8F7; font: 12px system-ui, sans-serif; padding: 4px 10px; border-radius: 6px; cursor: pointer; opacity: .85; }
+.copy:hover { opacity: 1; }
+.copy.ok { background: var(--orange); border-color: var(--orange); color: #fff; }
+.tw { overflow-x: auto; margin: 12px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { background: #1E1B2E; color: #fff; text-align: left; padding: 8px 10px; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:nth-child(even) td { background: var(--panel); }
+pre.tree { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+figure { margin: 18px 0 22px; }
+figure svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+figcaption { font-size: 13.5px; color: var(--muted); margin-top: 6px; max-width: 78ch; }
+.mer .ent rect.corpo { fill: var(--boxBg); stroke: var(--boxHead); stroke-width: 1.5; }
+.mer .ent rect.cab { fill: var(--boxHead); }
+.mer .ent text.titulo { fill: var(--boxHeadTx); font: 700 13px system-ui, sans-serif; }
+.mer .ent text.campo { fill: var(--text); font: 11.5px "Cascadia Code", Consolas, monospace; }
+.mer .ent text.pk { fill: var(--orange); font-weight: 700; }
+.mer .ent text.fk { fill: var(--purple); }
+.mer path.rel { stroke: var(--rel); stroke-width: 1.5; fill: none; }
+.mer text.card { fill: var(--ink); font: 700 12px system-ui, sans-serif; }
+.mer text.nota { fill: var(--muted); font: 11px system-ui, sans-serif; }
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #6e7681 }
+
+.hl .c { color: #8B949E; font-style: italic } /* Comment */
+.hl .err { color: #F85149 } /* Error */
+.hl .esc { color: #E6EDF3 } /* Escape */
+.hl .g { color: #E6EDF3 } /* Generic */
+.hl .k { color: #FF7B72 } /* Keyword */
+.hl .l { color: #A5D6FF } /* Literal */
+.hl .n { color: #E6EDF3 } /* Name */
+.hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+.hl .x { color: #E6EDF3 } /* Other */
+.hl .p { color: #E6EDF3 } /* Punctuation */
+.hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #FFA198 } /* Generic.Error */
+.hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.hl .go { color: #8B949E } /* Generic.Output */
+.hl .gp { color: #8B949E } /* Generic.Prompt */
+.hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #79C0FF } /* Generic.Subheading */
+.hl .gt { color: #FF7B72 } /* Generic.Traceback */
+.hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.hl .kc { color: #79C0FF } /* Keyword.Constant */
+.hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+.hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+.hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+.hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+.hl .kt { color: #FF7B72 } /* Keyword.Type */
+.hl .ld { color: #79C0FF } /* Literal.Date */
+.hl .m { color: #A5D6FF } /* Literal.Number */
+.hl .s { color: #A5D6FF } /* Literal.String */
+.hl .na { color: #E6EDF3 } /* Name.Attribute */
+.hl .nb { color: #E6EDF3 } /* Name.Builtin */
+.hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #FFA657 } /* Name.Entity */
+.hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.hl .nn { color: #FF7B72 } /* Name.Namespace */
+.hl .nx { color: #E6EDF3 } /* Name.Other */
+.hl .py { color: #79C0FF } /* Name.Property */
+.hl .nt { color: #7EE787 } /* Name.Tag */
+.hl .nv { color: #79C0FF } /* Name.Variable */
+.hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.hl .w { color: #6E7681 } /* Text.Whitespace */
+.hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+.hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.hl .sa { color: #79C0FF } /* Literal.String.Affix */
+.hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.hl .sc { color: #A5D6FF } /* Literal.String.Char */
+.hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+.hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+.hl .se { color: #79C0FF } /* Literal.String.Escape */
+.hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+.hl .sx { color: #A5D6FF } /* Literal.String.Other */
+.hl .sr { color: #79C0FF } /* Literal.String.Regex */
+.hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+.hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.hl .vc { color: #79C0FF } /* Name.Variable.Class */
+.hl .vg { color: #79C0FF } /* Name.Variable.Global */
+.hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+.hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+.hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; padding: 0 16px; }
+  nav { position: static; max-height: none; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+  header { padding: 22px 16px; }
+  .passo { grid-template-columns: 1fr; }
+  .passo .k { border-bottom: 0; padding-bottom: 0; background: none; }
+}
+@media print { nav, .copy { display: none; } .wrap { display: block; } .hl pre { white-space: pre-wrap; width: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Programação Web · 2026/27 · Trabalho prático MyHotels · versão 2 do enunciado</div>
+  <h1>MyHotels: a app de frontend (estrutura), passo a passo</h1>
+  <p>A estrutura da aplicação pública MyHotels: uma app MAUI Blazor Hybrid, uma app Blazor Web e quatro Razor Class Library, seguindo o caminho da ficha 7, na solução <code>MyHotelsAPI</code>, já ligada à RESTfulAPI e com o logótipo MyHotels. Todo o código foi compilado (Web, Windows e Android) e a app Web testada no browser.</p>
+</header>
+<div class="wrap">
+<nav aria-label="Índice"><ul><li><a href="#0-antes-de-começar">0. Antes de começar</a><ul><li><a href="#0-1-o-que-vamos-fazer">0.1 O que vamos fazer</a></li><li><a href="#0-2-os-seis-projetos-e-quem-conhece-quem">0.2 Os seis projetos e quem conhece quem</a></li><li><a href="#0-3-onde-o-guia-faz-diferente-da-ficha-7-e-porquê">0.3 Onde o guia faz diferente da ficha 7, e porquê</a></li><li><a href="#0-4-ponto-de-partida">0.4 Ponto de partida</a></li></ul></li><li><a href="#1-aplicação-maui">1. Aplicação MAUI</a><ul><li><a href="#1-a-criar-o-projeto-myhotelsmaui">1.a Criar o projeto MyHotelsMAUI</a></li><li><a href="#1-b-correr-em-windows-machine">1.b Correr em Windows Machine</a></li></ul></li><li><a href="#2-aplicação-web">2. Aplicação Web</a><ul><li><a href="#2-a-criar-o-projeto-myhotelsblazor">2.a Criar o projeto MyHotelsBlazor</a></li><li><a href="#2-b-correr-no-browser">2.b Correr no browser</a></li></ul></li><li><a href="#3-as-quatro-rcl">3. As quatro RCL</a><ul><li><a href="#3-a-criar-as-quatro-bibliotecas">3.a Criar as quatro bibliotecas</a></li><li><a href="#3-b-limpar-os-exemplos">3.b Limpar os exemplos</a></li></ul></li><li><a href="#4-ligar-tudo">4. Ligar tudo</a><ul><li><a href="#4-a-dependências-entre-projetos">4.a Dependências entre projetos</a></li><li><a href="#4-b-pacote-nuget">4.b Pacote NuGet</a></li><li><a href="#4-c-o-css-o-ícone-e-o-menu-para-a-rclcomum">4.c O CSS, o ícone e o menu para a RCLComum</a></li><li><a href="#4-d-os-caminhos-do-css">4.d Os caminhos do CSS</a></li><li><a href="#4-e-o-appconfig">4.e O AppConfig</a></li><li><a href="#4-f-os-_imports-razor">4.f Os _Imports.razor</a></li><li><a href="#4-g-menu-e-páginas-provisórias">4.g Menu e páginas provisórias</a></li><li><a href="#4-h-os-routes-razor">4.h Os Routes.razor</a></li><li><a href="#4-i-o-program-cs-web">4.i O Program.cs (Web)</a></li><li><a href="#4-j-o-mauiprogram-cs">4.j O MauiProgram.cs</a></li><li><a href="#4-k-a-pasta-images-e-a-home">4.k A pasta images e a Home</a></li><li><a href="#4-l-o-teste-da-ligação-à-api-estadoapi">4.l O teste da ligação à API (EstadoApi)</a></li><li><a href="#4-m-o-ícone-e-o-ecrã-de-arranque-do-maui">4.m O ícone e o ecrã de arranque do MAUI</a></li></ul></li><li><a href="#5-compilar-e-correr">5. Compilar e correr</a><ul><li><a href="#5-a-a-app-web">5.a A app Web</a></li><li><a href="#5-b-a-app-maui-windows-e-android">5.b A app MAUI: Windows e Android</a></li><li><a href="#5-c-tudo-ao-mesmo-tempo">5.c Tudo ao mesmo tempo</a></li></ul></li><li><a href="#6-ponto-de-situação">6. Ponto de situação</a><ul><li><a href="#6-1-como-fica-a-solução">6.1 Como fica a solução</a></li><li><a href="#6-2-lista-de-verificação">6.2 Lista de verificação</a></li><li><a href="#6-3-erros-frequentes">6.3 Erros frequentes</a></li><li><a href="#6-4-o-que-vem-a-seguir">6.4 O que vem a seguir</a></li></ul></li></ul></nav>
+<main>
+<h2 id="0-antes-de-começar">0. Antes de começar</h2>
+<h3 id="0-1-o-que-vamos-fazer">0.1 O que vamos fazer</h3>
+<p>O enunciado pede uma app pública com um só código para a Web e para os dispositivos (Windows, Android, iOS, macOS, Tizen). É a terceira aplicação do trabalho. Não tem base de dados: pede tudo à <strong>RESTfulAPI</strong> (guia <code>MyHotels_API_Guia.html</code>).</p>
+<p>Este guia é a ficha 7 aplicada ao MyHotels: cria os seis projetos, liga-os entre si e à API, e deixa páginas provisórias. As páginas a sério (catálogo, frisos, detalhe, destaque, reservas) vêm a seguir, sobre esta estrutura.</p>
+<div class="tw"><table><thead><tr><th>Ficha 7 (FrutiLândia)</th><th>MyHotels</th><th>O que vai ter</th></tr></thead><tbody><tr><td><code>ProdutosMAUI</code></td><td><code>MyHotelsMAUI</code></td><td>o arranque nativo, o <code>index.html</code>, o layout, a Home</td></tr><tr><td><code>ProdutosBlazor</code></td><td><code>MyHotelsBlazor</code></td><td>o servidor web, o <code>App.razor</code>, o layout, a Home</td></tr><tr><td><code>RCLAPI</code></td><td><code>RCLAPI</code></td><td>tudo o que fala com a API: o <code>AppConfig</code>, o teste de ligação; depois os DTOs e os serviços</td></tr><tr><td><code>RCLComum</code></td><td><code>RCLComum</code></td><td>o menu (com o logótipo), o Bootstrap, o <code>app.css</code>, o ícone; depois os componentes comuns (cartão de alojamento, friso)</td></tr><tr><td><code>RCLProdutos</code></td><td><code>RCLAlojamentos</code></td><td>as páginas do catálogo: hotéis, alojamentos, pesquisa, detalhe</td></tr><tr><td><code>RCLCompras</code></td><td><code>RCLReservas</code></td><td>as páginas das reservas: escolher datas e quantidades, finalizar, as minhas reservas</td></tr></tbody></table></div>
+<p class="lbl warn"><strong>Atenção.</strong> Os nomes dos seis projetos têm de ser exatamente estes, com estas maiúsculas: o nome do projeto é o namespace, e o código do guia usa-os em <code>using</code>, em <code>typeof(...)</code> e nos caminhos <code>_content/...</code>.</p>
+<h3 id="0-2-os-seis-projetos-e-quem-conhece-quem">0.2 Os seis projetos e quem conhece quem</h3>
+<pre class="tree">            MyHotelsMAUI         MyHotelsBlazor          &lt;- as apps (arranque, layout, Home)
+                 \                  /
+         RCLAlojamentos       RCLReservas             &lt;- as páginas (não se conhecem)
+                 \                  /
+                     RCLComum                         &lt;- menu, CSS, componentes comuns
+                        |
+                      RCLAPI                          &lt;- AppConfig, DTOs, serviços HTTP
+                        |
+                RESTfulAPI (HTTP, Dev Tunnel)  -&gt;  MyHotelsPWeb</pre>
+<p>Cada projeto só conhece os de baixo: as setas só descem (ficha 7, secção 4.a). Uma página de alojamentos não consegue mexer nas reservas por engano: a <code>RCLAlojamentos</code> nem sabe que a <code>RCLReservas</code> existe.</p>
+<h3 id="0-3-onde-o-guia-faz-diferente-da-ficha-7-e-porquê">0.3 Onde o guia faz diferente da ficha 7, e porquê</h3>
+<div class="tw"><table><thead><tr><th>O quê</th><th>Na ficha 7</th><th>Neste guia</th><th>Porquê</th></tr></thead><tbody><tr><td>Solução</td><td>uma solução nova (<code>Frutilandia</code>)</td><td>os seis projetos entram na solução <code>MyHotelsAPI</code>, ao lado da <code>RESTfulAPI</code></td><td>duas soluções no trabalho: a Gestão numa, a API e o frontend noutra; arrancam-se a API e as apps juntas (secção 5.c)</td></tr><tr><td>Nomes</td><td>Produtos, Compras</td><td>Alojamentos, Reservas</td><td>o tema do trabalho</td></tr><tr><td>Interatividade da Web</td><td>Per page/component (figura)</td><td>Global</td><td>o MAUI dá erro com <code>@rendermode</code> nos componentes das RCL (ficha 7, 0.8)</td></tr><tr><td>Páginas e visualizações de suporte (RCL)</td><td>marcado (figura)</td><td>desmarcado</td><td>marcado, o MAUI deixa de compilar para Android (NETSDK1082)</td></tr><tr><td>Teste da API (<code>EstadoApi</code>)</td><td>extra opcional</td><td>passo normal (4.l)</td><td>a RESTfulAPI já existe; assim confirma-se o <code>AppConfig</code> e o túnel antes das páginas a sério</td></tr><tr><td>Imagem da Home</td><td><code>frutilandia.jpg</code></td><td><code>myhotels.png</code>: o logótipo MyHotels</td><td>o logótipo feito no Claude Design (em <code>docs/logo</code>), o mesmo da Gestão</td></tr><tr><td>Ícone e ecrã de arranque do MAUI</td><td>os do template (.NET roxo)</td><td>o símbolo do logótipo, em fundo azul-marinho (4.m)</td><td>a app instalada no telemóvel fica com a marca MyHotels</td></tr></tbody></table></div>
+<h3 id="0-4-ponto-de-partida">0.4 Ponto de partida</h3>
+<div class="tw"><table><thead><tr><th>O quê</th><th>Como confirmar</th></tr></thead><tbody><tr><td>A solução <code>MyHotelsAPI</code> com a <code>RESTfulAPI</code> (guia da API até à secção 2.l)</td><td>A API arranca e o Swagger responde a <code>GET /api/hoteis</code></td></tr><tr><td>Os ficheiros do logótipo</td><td><code>docs/logo</code> no repositório: <code>logo-myhotels.png</code>, <code>logo-myhotels-branco.png</code>, <code>favicon.png</code>, <code>appiconfg.svg</code>, <code>splash.svg</code></td></tr><tr><td>Visual Studio com a carga <strong>Desenvolvimento de interface do usuário de aplicativo multiplataforma .NET</strong> (MAUI) e um emulador Android (ficha 2)</td><td>Visual Studio Installer > Modificar; Ferramentas > Android > Gerenciador de Dispositivos Android</td></tr><tr><td>A porta https da API</td><td><code>RESTfulAPI/Properties/launchSettings.json</code>, perfil https (no guia, 7160)</td></tr></tbody></table></div>
+<p class="lbl warn"><strong>Atenção.</strong> A pasta do repositório deve ter um caminho curto (por exemplo <code>C:\PWeb\TP</code>), fora do OneDrive. A compilação para Android cria caminhos muito compridos; acima de 260 caracteres falha com erros estranhos ("could not find a part of the path").</p>
+<h2 id="1-aplicação-maui">1. Aplicação MAUI</h2>
+<h3 id="1-a-criar-o-projeto-myhotelsmaui">1.a Criar o projeto MyHotelsMAUI</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">1.a</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar projeto</span></div><div class="k">Onde</div><div class="v">solução <code>MyHotelsAPI</code></div><div class="k">Como lá chegar</div><div class="v">clique direito em Solução 'MyHotelsAPI' > Adicionar > Novo Projeto... > filtrar por Blazor Hybrid > <strong>Aplicativo .NET MAUI Blazor Hybrid</strong> > Próximo</div></div>
+<p class="lbl what"><strong>O que vamos fazer.</strong> Acrescentar à solução a app nativa.</p>
+<div class="tw"><table><thead><tr><th>Campo</th><th>Valor</th></tr></thead><tbody><tr><td>Nome do projeto</td><td><code>MyHotelsMAUI</code></td></tr><tr><td>Local</td><td>a pasta da solução, <code>MyHotelsAPI</code> (já vem preenchida)</td></tr><tr><td>Estrutura</td><td>.NET 8.0</td></tr></tbody></table></div>
+<p class="lbl warn"><strong>Atenção.</strong> O template certo é o <strong>Aplicativo .NET MAUI Blazor Hybrid</strong>. Não servem o Aplicativo .NET MAUI (sem Blazor: abre o "Hello, World!" com o robot) nem o <em>Aplicativo Web e .NET MAUI Blazor Hybrid</em> (cria vários projetos com outros nomes).</p>
+<h3 id="1-b-correr-em-windows-machine">1.b Correr em Windows Machine</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">1.b</div><div class="k">Ação</div><div class="v"><span class="badge b-executar">Executar</span></div><div class="k">Onde</div><div class="v">barra de cima</div><div class="k">Como lá chegar</div><div class="v">projeto de arranque <code>MyHotelsMAUI</code> > destino <strong>Windows Machine</strong> > ▶</div></div>
+<p class="lbl check"><strong>Verificar.</strong> Abre uma janela com o menu e as páginas Home, Counter e Weather, como na ficha 2.</p>
+<h2 id="2-aplicação-web">2. Aplicação Web</h2>
+<h3 id="2-a-criar-o-projeto-myhotelsblazor">2.a Criar o projeto MyHotelsBlazor</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">2.a</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar projeto</span></div><div class="k">Onde</div><div class="v">solução <code>MyHotelsAPI</code></div><div class="k">Como lá chegar</div><div class="v">clique direito em Solução 'MyHotelsAPI' > Adicionar > Novo Projeto... > <strong>Aplicativo Web Blazor</strong> > Próximo</div></div>
+<div class="tw"><table><thead><tr><th>Campo</th><th>Valor</th></tr></thead><tbody><tr><td>Nome do projeto</td><td><code>MyHotelsBlazor</code></td></tr><tr><td>Estrutura</td><td>.NET 8.0 (vem .NET 9.0: mudar)</td></tr><tr><td>Tipo de autenticação</td><td>Nenhum</td></tr><tr><td>Configurar para HTTPS</td><td>marcado</td></tr><tr><td>Tipo de interatividade</td><td>Servidor</td></tr><tr><td>Interatividade local</td><td><strong>Global</strong></td></tr><tr><td>Incluir páginas de amostra</td><td>marcado</td></tr><tr><td>Não use instruções de nível superior</td><td>desmarcado</td></tr><tr><td>Inscreva-se na orquestração do .NET Aspire</td><td>desmarcado</td></tr></tbody></table></div>
+<p class="lbl why"><strong>Porquê.</strong> Tipo de autenticação "Nenhum": o login do cliente vai ser feito pela API, com JWT, e não pelo Identity da app Web. A interatividade fica <strong>Global</strong> porque as páginas vivem nas RCL, partilhadas com o MAUI, que dá erro com <code>@rendermode</code> nos componentes.</p>
+<h3 id="2-b-correr-no-browser">2.b Correr no browser</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">2.b</div><div class="k">Ação</div><div class="v"><span class="badge b-executar">Executar</span></div><div class="k">Onde</div><div class="v">barra de cima</div><div class="k">Como lá chegar</div><div class="v">projeto de arranque <code>MyHotelsBlazor</code> > https > ▶</div></div>
+<p class="lbl check"><strong>Verificar.</strong> O browser abre com "Hello, world!" e o Counter conta quando se carrega no botão (a interatividade Global está ligada).</p>
+<h2 id="3-as-quatro-rcl">3. As quatro RCL</h2>
+<h3 id="3-a-criar-as-quatro-bibliotecas">3.a Criar as quatro bibliotecas</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">3.a</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar projeto</span></div><div class="k">Onde</div><div class="v">solução <code>MyHotelsAPI</code></div><div class="k">Como lá chegar</div><div class="v">clique direito em Solução 'MyHotelsAPI' > Adicionar > Novo Projeto... > <strong>Biblioteca de Classes Razor</strong> > Próximo (quatro vezes)</div></div>
+<p class="lbl what"><strong>O que vamos fazer.</strong> Criar <code>RCLAPI</code>, <code>RCLComum</code>, <code>RCLAlojamentos</code> e <code>RCLReservas</code>, todas com as mesmas opções.</p>
+<div class="tw"><table><thead><tr><th>Campo</th><th>Valor</th></tr></thead><tbody><tr><td>Nome do projeto</td><td><code>RCLAPI</code>, depois <code>RCLComum</code>, <code>RCLAlojamentos</code>, <code>RCLReservas</code></td></tr><tr><td>Estrutura</td><td>.NET 8.0 (vem .NET 9.0: mudar)</td></tr><tr><td>Páginas e visualizações de suporte</td><td><strong>desmarcado</strong></td></tr></tbody></table></div>
+<p class="file"><code>RCLAPI/RCLAPI.csproj</code> (como deve estar, igual nas quatro; a versão 8.0.x é a do SDK instalado)</p>
+<div class="hl"><pre><span></span><span class="nt">&lt;Project</span><span class="w"> </span><span class="na">Sdk=</span><span class="s">"Microsoft.NET.Sdk.Razor"</span><span class="nt">&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;PropertyGroup&gt;</span>
+<span class="w">    </span><span class="nt">&lt;TargetFramework&gt;</span>net8.0<span class="nt">&lt;/TargetFramework&gt;</span>
+<span class="w">    </span><span class="nt">&lt;Nullable&gt;</span>enable<span class="nt">&lt;/Nullable&gt;</span>
+<span class="w">    </span><span class="nt">&lt;ImplicitUsings&gt;</span>enable<span class="nt">&lt;/ImplicitUsings&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/PropertyGroup&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;ItemGroup&gt;</span>
+<span class="w">    </span><span class="nt">&lt;SupportedPlatform</span><span class="w"> </span><span class="na">Include=</span><span class="s">"browser"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/ItemGroup&gt;</span>
+
+<span class="w">  </span><span class="nt">&lt;ItemGroup&gt;</span>
+<span class="w">    </span><span class="nt">&lt;PackageReference</span><span class="w"> </span><span class="na">Include=</span><span class="s">"Microsoft.AspNetCore.Components.Web"</span><span class="w"> </span><span class="na">Version=</span><span class="s">"8.0.31"</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/ItemGroup&gt;</span>
+
+<span class="nt">&lt;/Project&gt;</span>
+</pre></div>
+
+<p class="lbl warn"><strong>Atenção.</strong> Nenhuma das quatro pode ter <code>&lt;FrameworkReference Include="Microsoft.AspNetCore.App" /&gt;</code>: é o que "Páginas e visualizações de suporte" acrescenta, e o MAUI deixa de compilar para Android (NETSDK1082). Se aconteceu, remover a RCL, apagar a pasta e criar outra vez.</p>
+<h3 id="3-b-limpar-os-exemplos">3.b Limpar os exemplos</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">3.b</div><div class="k">Ação</div><div class="v"><span class="badge b-apagar">Apagar ficheiros</span></div><div class="k">Onde</div><div class="v">nas quatro RCL</div><div class="k">Como lá chegar</div><div class="v">clique direito no ficheiro > Excluir</div></div>
+<div class="tw"><table><thead><tr><th>Apagar</th><th>O que é</th></tr></thead><tbody><tr><td><code>Component1.razor</code> (e o <code>.razor.css</code>)</td><td>componente de exemplo</td></tr><tr><td><code>ExampleJsInterop.cs</code></td><td>exemplo de JavaScript</td></tr><tr><td><code>wwwroot/background.png</code>, <code>wwwroot/exampleJsInterop.js</code></td><td>ficheiros do exemplo</td></tr></tbody></table></div>
+<p class="lbl check"><strong>Verificar.</strong> Compilação > Compilar Solução: 0 erros. O Gerenciador de Soluções mostra sete projetos (a API e os seis do frontend).</p>
+<h2 id="4-ligar-tudo">4. Ligar tudo</h2>
+<h3 id="4-a-dependências-entre-projetos">4.a Dependências entre projetos</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.a</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Adicionar referências</span></div><div class="k">Onde</div><div class="v">as Dependências de cada projeto</div><div class="k">Como lá chegar</div><div class="v">no projeto, clique direito em Dependências > Adicionar Referência de Projeto... > marcar os da tabela > OK</div></div>
+<div class="tw"><table><thead><tr><th>Projeto</th><th>Marcar</th></tr></thead><tbody><tr><td><code>RCLAPI</code></td><td>nenhum</td></tr><tr><td><code>RCLComum</code></td><td><code>RCLAPI</code></td></tr><tr><td><code>RCLAlojamentos</code></td><td><code>RCLAPI</code>, <code>RCLComum</code></td></tr><tr><td><code>RCLReservas</code></td><td><code>RCLAPI</code>, <code>RCLComum</code></td></tr><tr><td><code>MyHotelsMAUI</code></td><td>as quatro RCL</td></tr><tr><td><code>MyHotelsBlazor</code></td><td>as quatro RCL</td></tr></tbody></table></div>
+<p class="lbl warn"><strong>Atenção.</strong> Nenhum projeto do frontend referencia a <code>RESTfulAPI</code>, mesmo estando na mesma solução: o frontend só conhece a API por HTTP. Os DTOs vão ser copiados para a <code>RCLAPI</code>, como nas próximas fichas.</p>
+<h3 id="4-b-pacote-nuget">4.b Pacote NuGet</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.b</div><div class="k">Ação</div><div class="v"><span class="badge b-executar">Executar</span></div><div class="k">Onde</div><div class="v">Consola do Gerenciador de Pacotes</div><div class="k">Como lá chegar</div><div class="v">Ferramentas > Gerenciador de Pacotes do NuGet > Console do Gerenciador de Pacotes</div></div>
+<div class="hl"><pre><span></span><span class="nb">Install-Package</span> <span class="n">Microsoft</span><span class="p">.</span><span class="n">Extensions</span><span class="p">.</span><span class="n">Http</span> <span class="n">-Version</span> <span class="n">8</span><span class="p">.</span><span class="n">0</span><span class="p">.</span><span class="n">1</span> <span class="n">-ProjectName</span> <span class="n">MyHotelsMAUI</span>
+</pre></div>
+
+<p class="lbl why"><strong>Porquê.</strong> Traz o <code>AddHttpClient</code> e o <code>IHttpClientFactory</code> ao MAUI (secção 4.j). A Web já os tem com o ASP.NET Core; as RCL não precisam.</p>
+<h3 id="4-c-o-css-o-ícone-e-o-menu-para-a-rclcomum">4.c O CSS, o ícone e o menu para a RCLComum</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.c</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Mover</span> <span class="badge b-apagar">Apagar ficheiros</span></div><div class="k">Onde</div><div class="v"><code>wwwroot</code> e <code>Components</code> das duas apps; <code>RCLComum</code></div><div class="k">Como lá chegar</div><div class="v">arrastar com Shift para mover; clique direito > Excluir para apagar</div></div>
+<div class="tw"><table><thead><tr><th>Ficheiro</th><th>Está em</th><th>Destino</th></tr></thead><tbody><tr><td><code>bootstrap/</code>, <code>app.css</code>, <code>favicon.png</code></td><td><code>MyHotelsBlazor/wwwroot/</code></td><td>mover para <code>RCLComum/wwwroot/</code></td></tr><tr><td><code>css/</code>, <code>favicon.png</code></td><td><code>MyHotelsMAUI/wwwroot/</code></td><td>apagar (fica só o <code>index.html</code>)</td></tr><tr><td><code>NavMenu.razor</code> e <code>NavMenu.razor.css</code></td><td><code>MyHotelsMAUI/Components/Layout/</code></td><td>mover para <code>RCLComum/Shared/</code> (criar a pasta)</td></tr><tr><td><code>NavMenu.razor</code> e <code>NavMenu.razor.css</code></td><td><code>MyHotelsBlazor/Components/Layout/</code></td><td>apagar</td></tr><tr><td><code>Counter.razor</code>, <code>Weather.razor</code></td><td><code>Components/Pages/</code> das duas apps</td><td>apagar</td></tr></tbody></table></div>
+<p class="lbl warn"><strong>Atenção.</strong> Entre projetos o Visual Studio copia em vez de mover: arrastar com Shift, ou copiar e apagar o original. No fim não pode haver nenhum <code>NavMenu</code> nas apps (erro RZ9985).</p>
+<p>O logótipo também vai para a <code>RCLComum</code>, porque é o menu que o mostra: copiar do Explorador do Windows <code>docs/logo/logo-myhotels-branco.png</code> para <code>RCLComum/wwwroot/</code>, e <code>docs/logo/favicon.png</code> por cima do <code>RCLComum/wwwroot/favicon.png</code> (o ícone do separador do browser passa a ser o símbolo MyHotels).</p>
+<h3 id="4-d-os-caminhos-do-css">4.d Os caminhos do CSS</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.d</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>MyHotelsMAUI/wwwroot/index.html</code> e <code>MyHotelsBlazor/Components/App.razor</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique no ficheiro. Substituir todo o conteúdo</div></div>
+<p class="file"><code>MyHotelsMAUI/wwwroot/index.html</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"pt"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"utf-8"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>MyHotels<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">base</span> <span class="na">href</span><span class="o">=</span><span class="s">"/"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"_content/RCLComum/bootstrap/bootstrap.min.css"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"_content/RCLComum/app.css"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"MyHotelsMAUI.styles.css"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"icon"</span> <span class="na">type</span><span class="o">=</span><span class="s">"image/png"</span> <span class="na">href</span><span class="o">=</span><span class="s">"_content/RCLComum/favicon.png"</span> <span class="p">/&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"status-bar-safe-area"</span><span class="p">&gt;&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"app"</span><span class="p">&gt;</span>A carregar...<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"blazor-error-ui"</span><span class="p">&gt;</span>
+        Ocorreu um erro inesperado.
+        <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">""</span> <span class="na">class</span><span class="o">=</span><span class="s">"reload"</span><span class="p">&gt;</span>Recarregar<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"dismiss"</span><span class="p">&gt;</span>🗙<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"_framework/blazor.webview.js"</span> <span class="na">autostart</span><span class="o">=</span><span class="s">"false"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</pre></div>
+
+<p class="file"><code>MyHotelsBlazor/Components/App.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"pt"</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"utf-8"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">name</span><span class="o">=</span><span class="s">"viewport"</span> <span class="na">content</span><span class="o">=</span><span class="s">"width=device-width, initial-scale=1.0"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">base</span> <span class="na">href</span><span class="o">=</span><span class="s">"/"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"_content/RCLComum/bootstrap/bootstrap.min.css"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"_content/RCLComum/app.css"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"MyHotelsBlazor.styles.css"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"icon"</span> <span class="na">type</span><span class="o">=</span><span class="s">"image/png"</span> <span class="na">href</span><span class="o">=</span><span class="s">"_content/RCLComum/favicon.png"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">HeadOutlet</span> <span class="err">@</span><span class="na">rendermode</span><span class="o">=</span><span class="s">"InteractiveServer"</span> <span class="p">/&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">Routes</span> <span class="err">@</span><span class="na">rendermode</span><span class="o">=</span><span class="s">"InteractiveServer"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">"_framework/blazor.web.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</pre></div>
+
+<p class="lbl why"><strong>Porquê.</strong> Os ficheiros do <code>wwwroot</code> de uma RCL publicam-se em <code>_content/&lt;NomeDaRCL&gt;/</code>. Sem esse prefixo o browser recebe 404 e a página aparece sem estilos.</p>
+<h3 id="4-e-o-appconfig">4.e O AppConfig</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.e</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>RCLAPI/AppConfig.cs</code></div><div class="k">Como lá chegar</div><div class="v">clique direito em RCLAPI > Adicionar > Classe... > <code>AppConfig.cs</code></div></div>
+<p class="file"><code>RCLAPI/AppConfig.cs</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><span class="k">namespace</span><span class="w"> </span><span class="nn">RCLAPI</span><span class="p">;</span>
+
+<span class="c1">// A configuração da app MyHotels (frontend), num só sítio.</span>
+<span class="c1">// As duas apps (MyHotelsMAUI e MyHotelsBlazor) leem daqui.</span>
+<span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">AppConfig</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// Onde está a RESTfulAPI?</span>
+<span class="w">    </span><span class="c1">//   false = localhost: só no PC (Web e Windows Machine). É o mais simples.</span>
+<span class="w">    </span><span class="c1">//   true  = Dev Tunnel: funciona em todo o lado, também no emulador Android e no telemóvel.</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">UsarTunel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// localhost: a porta https do Properties/launchSettings.json da RESTfulAPI (linha applicationUrl)</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">ApiUrlLocal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"https://localhost:7160/"</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// Dev Tunnel: o URL do vosso túnel, SEM o /swagger e COM a / no fim</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">ApiUrlTunel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"https://abcd1234-7160.uks1.devtunnels.ms/"</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// O endereço que as apps usam (não mexer: muda com o UsarTunel)</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">ApiUrl</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">UsarTunel</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">ApiUrlTunel</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ApiUrlLocal</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// Nome do HttpClient que fala com a API (Program.cs e MauiProgram.cs)</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">ApiClientName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"RESTfulAPI"</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// Header que salta a página de aviso do Dev Tunnel; em localhost não faz nada</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">DevTunnelHeader</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"X-Tunnel-Skip-AntiPhishing-Page"</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+
+<div class="tw"><table><thead><tr><th></th><th><code>UsarTunel = false</code> (localhost)</th><th><code>UsarTunel = true</code> (Dev Tunnel)</th></tr></thead><tbody><tr><td>O que pôr</td><td>em <code>ApiUrlLocal</code>, a porta https da API</td><td>em <code>ApiUrlTunel</code>, o endereço do túnel (guia da API, 3.b), sem <code>/swagger</code> e com a <code>/</code> no fim</td></tr><tr><td>Funciona em</td><td>Web e Windows Machine</td><td>Web, Windows, emulador Android e telemóvel</td></tr></tbody></table></div>
+<p class="lbl warn"><strong>Atenção.</strong> O <code>AppConfig</code> fica no Git, e cada elemento do grupo tem a sua porta e o seu túnel. Antes de fazer commit, ver se não se está a apagar o endereço do colega; o mais simples é combinarem uma porta igual no <code>launchSettings.json</code> da API.</p>
+<h3 id="4-f-os-_imports-razor">4.f Os _Imports.razor</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.f</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v">o <code>_Imports.razor</code> de cada RCL e o <code>Components/_Imports.razor</code> de cada app</div><div class="k">Como lá chegar</div><div class="v">duplo clique no ficheiro. Substituir todo o conteúdo</div></div>
+<p class="file"><code>RCLAPI/_Imports.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span>@using System.Net.Http
+@using Microsoft.AspNetCore.Components.Web
+</pre></div>
+
+<p class="file"><code>RCLComum/_Imports.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span>@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Routing
+@using RCLAPI
+</pre></div>
+
+<p class="file"><code>RCLAlojamentos/_Imports.razor</code> (ficheiro completo; o da <code>RCLReservas</code> é igual)</p>
+<div class="hl"><pre><span></span>@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Routing
+@using RCLAPI
+@using RCLComum
+</pre></div>
+
+<p class="file"><code>MyHotelsMAUI/Components/_Imports.razor</code> (ficheiro completo: as duas últimas linhas são novas)</p>
+<div class="hl"><pre><span></span>@using System.Net.Http
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.JSInterop
+@using MyHotelsMAUI
+@using MyHotelsMAUI.Components
+@using RCLAPI
+@using RCLComum.Shared
+</pre></div>
+
+<p class="file"><code>MyHotelsBlazor/Components/_Imports.razor</code> (ficheiro completo: as duas últimas linhas são novas)</p>
+<div class="hl"><pre><span></span>@using System.Net.Http
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.Components.Web
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.JSInterop
+@using MyHotelsBlazor
+@using MyHotelsBlazor.Components
+@using RCLAPI
+@using RCLComum.Shared
+</pre></div>
+
+<h3 id="4-g-menu-e-páginas-provisórias">4.g Menu e páginas provisórias</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.g</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span> <span class="badge b-criar">Criar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>RCLComum/Shared/NavMenu.razor</code>; <code>RCLAlojamentos/Pages/AlojamentosComponent.razor</code>; <code>RCLReservas/Pages/ReservasComponent.razor</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique; nas RCL de páginas: Adicionar > Nova Pasta <code>Pages</code> > Adicionar > Componente Razor</div></div>
+<p class="file"><code>RCLComum/Shared/NavMenu.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"top-row ps-3 navbar navbar-dark"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"container-fluid"</span><span class="p">&gt;</span>
+        @* O logótipo (versão para fundo escuro), da pasta wwwroot desta RCL: _content/RCLComum/... *@
+        <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"navbar-brand"</span> <span class="na">href</span><span class="o">=</span><span class="s">""</span><span class="p">&gt;&lt;</span><span class="nt">img</span> <span class="na">src</span><span class="o">=</span><span class="s">"_content/RCLComum/logo-myhotels-branco.png"</span> <span class="na">alt</span><span class="o">=</span><span class="s">"MyHotels"</span> <span class="p">/&gt;&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">"checkbox"</span> <span class="na">title</span><span class="o">=</span><span class="s">"Menu de navegação"</span> <span class="na">class</span><span class="o">=</span><span class="s">"navbar-toggler"</span> <span class="p">/&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-scrollable"</span> <span class="na">onclick</span><span class="o">=</span><span class="s">"document.querySelector('.navbar-toggler').click()"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">nav</span> <span class="na">class</span><span class="o">=</span><span class="s">"flex-column"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">""</span> <span class="na">Match</span><span class="o">=</span><span class="s">"NavLinkMatch.All"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-house-door-fill-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Início
+            <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"alojamentos"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-list-nested-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Alojamentos
+            <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-item px-3"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">NavLink</span> <span class="na">class</span><span class="o">=</span><span class="s">"nav-link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"reservas"</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"bi bi-plus-square-fill-nav-menu"</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span> Reservas
+            <span class="p">&lt;/</span><span class="nt">NavLink</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+</pre></div>
+
+<p class="file"><code>RCLComum/Shared/NavMenu.razor.css</code> (ficheiro completo: a regra <code>.navbar-brand img</code> é nova)</p>
+<div class="hl"><pre><span></span>.navbar-toggler {
+    appearance: none;
+    cursor: pointer;
+    width: 3.5rem;
+    height: 2.5rem;
+    color: white;
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") no-repeat center/1.75rem rgba(255, 255, 255, 0.1);
+}
+
+    .navbar-toggler:checked {
+        background-color: rgba(255, 255, 255, 0.5);
+    }
+
+.top-row {
+    height: 3.5rem;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.navbar-brand {
+    font-size: 1.1rem;
+}
+
+/* O logótipo ocupa a altura da faixa do topo do menu. */
+.navbar-brand img {
+    height: 2.4rem;
+}
+
+.bi {
+    display: inline-block;
+    position: relative;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.75rem;
+    top: -1px;
+    background-size: cover;
+}
+
+.bi-house-door-fill-nav-menu {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-house-door-fill' viewBox='0 0 16 16'%3E%3Cpath d='M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5Z'/%3E%3C/svg%3E");
+}
+
+.bi-plus-square-fill-nav-menu {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-plus-square-fill' viewBox='0 0 16 16'%3E%3Cpath d='M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm6.5 4.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3a.5.5 0 0 1 1 0z'/%3E%3C/svg%3E");
+}
+
+.bi-list-nested-nav-menu {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='white' class='bi bi-list-nested' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M4.5 11.5A.5.5 0 0 1 5 11h10a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5zm-2-4A.5.5 0 0 1 3 7h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm-2-4A.5.5 0 0 1 1 3h10a.5.5 0 0 1 0 1H1a.5.5 0 0 1-.5-.5z'/%3E%3C/svg%3E");
+}
+
+.nav-item {
+    font-size: 0.9rem;
+    padding-bottom: 0.5rem;
+}
+
+    .nav-item:first-of-type {
+        padding-top: 1rem;
+    }
+
+    .nav-item:last-of-type {
+        padding-bottom: 1rem;
+    }
+
+    .nav-item ::deep a {
+        color: #d7d7d7;
+        border-radius: 4px;
+        height: 3rem;
+        display: flex;
+        align-items: center;
+        line-height: 3rem;
+    }
+
+        .nav-item ::deep a.active {
+            background-color: rgba(255,255,255,0.37);
+            color: white;
+        }
+
+        .nav-item ::deep a:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+.nav-scrollable {
+    display: none;
+}
+
+.navbar-toggler:checked ~ .nav-scrollable {
+    display: block;
+}
+
+@media (min-width: 641px) {
+    .navbar-toggler {
+        display: none;
+    }
+
+    .nav-scrollable {
+        /* Never collapse the sidebar for wide screens */
+        display: block;
+        /* Allow sidebar to scroll for tall menus */
+        height: calc(100vh - 3.5rem);
+        overflow-y: auto;
+    }
+}
+</pre></div>
+
+<p class="file"><code>RCLAlojamentos/Pages/AlojamentosComponent.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span>@page "/alojamentos"
+
+<span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>Alojamentos<span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Esta página vem da <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>RCLAlojamentos<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;</span>.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Por agora é provisória: o catálogo de hotéis e alojamentos, com os dados da API, chega a seguir.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</pre></div>
+
+<p class="file"><code>RCLReservas/Pages/ReservasComponent.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span>@page "/reservas"
+
+<span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>Reservas<span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Esta página vem da <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>RCLReservas<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;</span>.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Por agora é provisória: as reservas chegam depois do registo e do login (JWT).<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</pre></div>
+
+<p class="lbl note"><strong>Nota.</strong> Sem <code>@rendermode</code> (vem do <code>App.razor</code>) e sem <code>&lt;PageTitle&gt;</code> (o MAUI não tem <code>HeadOutlet</code>).</p>
+<h3 id="4-h-os-routes-razor">4.h Os Routes.razor</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.h</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>Components/Routes.razor</code> das duas apps</div><div class="k">Como lá chegar</div><div class="v">duplo clique. Substituir todo o conteúdo</div></div>
+<p class="file"><code>MyHotelsMAUI/Components/Routes.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><span class="p">&lt;</span><span class="nt">Router</span> <span class="na">AppAssembly</span><span class="o">=</span><span class="s">"@typeof(MauiProgram).Assembly"</span>
+        <span class="na">AdditionalAssemblies</span><span class="o">=</span><span class="s">"new[] {</span>
+<span class="s">            typeof(RCLComum._Imports).Assembly,</span>
+<span class="s">            typeof(RCLAlojamentos._Imports).Assembly,</span>
+<span class="s">            typeof(RCLReservas._Imports).Assembly }"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">Found</span> <span class="na">Context</span><span class="o">=</span><span class="s">"routeData"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">RouteView</span> <span class="na">RouteData</span><span class="o">=</span><span class="s">"@routeData"</span> <span class="na">DefaultLayout</span><span class="o">=</span><span class="s">"@typeof(Layout.MainLayout)"</span> <span class="p">/&gt;</span>
+        <span class="p">&lt;</span><span class="nt">FocusOnNavigate</span> <span class="na">RouteData</span><span class="o">=</span><span class="s">"@routeData"</span> <span class="na">Selector</span><span class="o">=</span><span class="s">"h1"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">Found</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">Router</span><span class="p">&gt;</span>
+</pre></div>
+
+<p class="file"><code>MyHotelsBlazor/Components/Routes.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><span class="p">&lt;</span><span class="nt">Router</span> <span class="na">AppAssembly</span><span class="o">=</span><span class="s">"typeof(Program).Assembly"</span>
+        <span class="na">AdditionalAssemblies</span><span class="o">=</span><span class="s">"new[] {</span>
+<span class="s">            typeof(RCLComum._Imports).Assembly,</span>
+<span class="s">            typeof(RCLAlojamentos._Imports).Assembly,</span>
+<span class="s">            typeof(RCLReservas._Imports).Assembly }"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">Found</span> <span class="na">Context</span><span class="o">=</span><span class="s">"routeData"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">RouteView</span> <span class="na">RouteData</span><span class="o">=</span><span class="s">"routeData"</span> <span class="na">DefaultLayout</span><span class="o">=</span><span class="s">"typeof(Layout.MainLayout)"</span> <span class="p">/&gt;</span>
+        <span class="p">&lt;</span><span class="nt">FocusOnNavigate</span> <span class="na">RouteData</span><span class="o">=</span><span class="s">"routeData"</span> <span class="na">Selector</span><span class="o">=</span><span class="s">"h1"</span> <span class="p">/&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">Found</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">Router</span><span class="p">&gt;</span>
+</pre></div>
+
+<p class="lbl why"><strong>Porquê.</strong> O Router só procura páginas na DLL da app; as das RCL têm de estar em <code>AdditionalAssemblies</code>. A <code>RCLAPI</code> não entra: não tem páginas.</p>
+<h3 id="4-i-o-program-cs-web">4.i O Program.cs (Web)</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.i</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>MyHotelsBlazor/Program.cs</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique. Substituir todo o conteúdo</div></div>
+<p class="file"><code>MyHotelsBlazor/Program.cs</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="nn">MyHotelsBlazor.Components</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">RCLAPI</span><span class="p">;</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WebApplication</span><span class="p">.</span><span class="n">CreateBuilder</span><span class="p">(</span><span class="n">args</span><span class="p">);</span>
+
+<span class="c1">// 1. Serviços: o que o contentor sabe criar</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddRazorComponents</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">AddInteractiveServerComponents</span><span class="p">();</span>
+
+<span class="c1">// HttpClient para a RESTfulAPI: o endereço vem do AppConfig (RCLAPI)</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddHttpClient</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">.</span><span class="n">ApiClientName</span><span class="p">,</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">client</span><span class="p">.</span><span class="n">BaseAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Uri</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">.</span><span class="n">ApiUrl</span><span class="p">);</span>
+<span class="w">    </span><span class="n">client</span><span class="p">.</span><span class="n">DefaultRequestHeaders</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">.</span><span class="n">DevTunnelHeader</span><span class="p">,</span><span class="w"> </span><span class="s">"true"</span><span class="p">);</span>
+<span class="p">});</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddScoped</span><span class="p">(</span><span class="n">sp</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sp</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">IHttpClientFactory</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">CreateClient</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">.</span><span class="n">ApiClientName</span><span class="p">));</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Build</span><span class="p">();</span>
+
+<span class="c1">// 2. Pipeline: por onde passa cada pedido HTTP</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">app</span><span class="p">.</span><span class="n">Environment</span><span class="p">.</span><span class="n">IsDevelopment</span><span class="p">())</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">app</span><span class="p">.</span><span class="n">UseExceptionHandler</span><span class="p">(</span><span class="s">"/Error"</span><span class="p">,</span><span class="w"> </span><span class="n">createScopeForErrors</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">);</span>
+<span class="w">    </span><span class="n">app</span><span class="p">.</span><span class="n">UseHsts</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">app</span><span class="p">.</span><span class="n">UseHttpsRedirection</span><span class="p">();</span>
+<span class="n">app</span><span class="p">.</span><span class="n">UseStaticFiles</span><span class="p">();</span>
+<span class="n">app</span><span class="p">.</span><span class="n">UseAntiforgery</span><span class="p">();</span>
+
+<span class="n">app</span><span class="p">.</span><span class="n">MapRazorComponents</span><span class="o">&lt;</span><span class="n">App</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">AddInteractiveServerRenderMode</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">AddAdditionalAssemblies</span><span class="p">(</span>
+<span class="w">        </span><span class="k">typeof</span><span class="p">(</span><span class="n">RCLComum</span><span class="p">.</span><span class="n">_Imports</span><span class="p">).</span><span class="n">Assembly</span><span class="p">,</span>
+<span class="w">        </span><span class="k">typeof</span><span class="p">(</span><span class="n">RCLAlojamentos</span><span class="p">.</span><span class="n">_Imports</span><span class="p">).</span><span class="n">Assembly</span><span class="p">,</span>
+<span class="w">        </span><span class="k">typeof</span><span class="p">(</span><span class="n">RCLReservas</span><span class="p">.</span><span class="n">_Imports</span><span class="p">).</span><span class="n">Assembly</span><span class="p">);</span>
+
+<span class="n">app</span><span class="p">.</span><span class="n">Run</span><span class="p">();</span>
+</pre></div>
+
+<p class="lbl why"><strong>Porquê.</strong> <code>AddHttpClient</code> regista um cliente com nome, com o endereço da API e o header do túnel; <code>AddScoped(... CreateClient)</code> faz com que um <code>@inject HttpClient</code> receba esse cliente. <code>AddAdditionalAssemblies</code> é o <code>AdditionalAssemblies</code> do servidor: sem ele, recarregar <code>/alojamentos</code> dá 404.</p>
+<h3 id="4-j-o-mauiprogram-cs">4.j O MauiProgram.cs</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.j</div><div class="k">Ação</div><div class="v"><span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>MyHotelsMAUI/MauiProgram.cs</code></div><div class="k">Como lá chegar</div><div class="v">duplo clique. Substituir todo o conteúdo</div></div>
+<p class="file"><code>MyHotelsMAUI/MauiProgram.cs</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span><span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.Extensions.Logging</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">RCLAPI</span><span class="p">;</span>
+
+<span class="k">namespace</span><span class="w"> </span><span class="nn">MyHotelsMAUI</span><span class="p">;</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">MauiProgram</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">MauiApp</span><span class="w"> </span><span class="nf">CreateMauiApp</span><span class="p">()</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MauiApp</span><span class="p">.</span><span class="n">CreateBuilder</span><span class="p">();</span>
+<span class="w">        </span><span class="n">builder</span>
+<span class="w">            </span><span class="p">.</span><span class="n">UseMauiApp</span><span class="o">&lt;</span><span class="n">App</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="n">ConfigureFonts</span><span class="p">(</span><span class="n">fonts</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="n">fonts</span><span class="p">.</span><span class="n">AddFont</span><span class="p">(</span><span class="s">"OpenSans-Regular.ttf"</span><span class="p">,</span><span class="w"> </span><span class="s">"OpenSansRegular"</span><span class="p">);</span>
+<span class="w">            </span><span class="p">});</span>
+
+<span class="w">        </span><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddMauiBlazorWebView</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// HttpClient para a RESTfulAPI: o endereço vem do AppConfig (RCLAPI)</span>
+<span class="w">        </span><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddHttpClient</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">.</span><span class="n">ApiClientName</span><span class="p">,</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">BaseAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Uri</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">.</span><span class="n">ApiUrl</span><span class="p">);</span>
+<span class="w">            </span><span class="n">client</span><span class="p">.</span><span class="n">DefaultRequestHeaders</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">.</span><span class="n">DevTunnelHeader</span><span class="p">,</span><span class="w"> </span><span class="s">"true"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">});</span>
+<span class="w">        </span><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddScoped</span><span class="p">(</span><span class="n">sp</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sp</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">IHttpClientFactory</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">            </span><span class="p">.</span><span class="n">CreateClient</span><span class="p">(</span><span class="n">AppConfig</span><span class="p">.</span><span class="n">ApiClientName</span><span class="p">));</span>
+
+<span class="cp">#if DEBUG</span>
+<span class="w">        </span><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddBlazorWebViewDeveloperTools</span><span class="p">();</span>
+<span class="w">        </span><span class="n">builder</span><span class="p">.</span><span class="n">Logging</span><span class="p">.</span><span class="n">AddDebug</span><span class="p">();</span>
+<span class="cp">#endif</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Build</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+
+<p class="lbl note"><strong>Nota.</strong> O template pode vir com <code>namespace MyHotelsMAUI { ... }</code> em bloco; o ficheiro acima usa a forma curta (<code>namespace MyHotelsMAUI;</code>). As duas são iguais para o compilador.</p>
+<h3 id="4-k-a-pasta-images-e-a-home">4.k A pasta images e a Home</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.k</div><div class="k">Ação</div><div class="v"><span class="badge b-pasta">Criar pasta</span> <span class="badge b-copiar">Copiar</span> <span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>wwwroot/images</code> das duas apps; <code>Components/Pages/Home.razor</code> das duas apps</div><div class="k">Como lá chegar</div><div class="v">clique direito em wwwroot > Adicionar > Nova Pasta <code>images</code>; arrastar a imagem do Explorador do Windows</div></div>
+<p>Copiar <code>docs/logo/logo-myhotels.png</code> (o logótipo com letras azuis, para fundo claro) para <code>wwwroot/images/</code> de cada app, com o nome <code>myhotels.png</code>. Ficam aqui as imagens fixas da app (logótipo, banners); as fotografias dos hotéis e alojamentos chegam da API, em Base64.</p>
+<p class="file"><code>MyHotelsMAUI/Components/Pages/Home.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span>@page "/"
+
+<span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>MyHotels<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Bem-vindo à versão MAUI da MyHotels.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">img</span> <span class="na">src</span><span class="o">=</span><span class="s">"images/myhotels.png"</span> <span class="na">alt</span><span class="o">=</span><span class="s">"MyHotels"</span> <span class="na">class</span><span class="o">=</span><span class="s">"img-fluid mb-3"</span> <span class="na">style</span><span class="o">=</span><span class="s">"max-height: 120px;"</span> <span class="p">/&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">EstadoApi</span> <span class="p">/&gt;</span>
+</pre></div>
+
+<p class="file"><code>MyHotelsBlazor/Components/Pages/Home.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span>@page "/"
+
+<span class="p">&lt;</span><span class="nt">PageTitle</span><span class="p">&gt;</span>MyHotels<span class="p">&lt;/</span><span class="nt">PageTitle</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>MyHotels<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Bem-vindo à versão Web da MyHotels.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">img</span> <span class="na">src</span><span class="o">=</span><span class="s">"images/myhotels.png"</span> <span class="na">alt</span><span class="o">=</span><span class="s">"MyHotels"</span> <span class="na">class</span><span class="o">=</span><span class="s">"img-fluid mb-3"</span> <span class="na">style</span><span class="o">=</span><span class="s">"max-height: 120px;"</span> <span class="p">/&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">EstadoApi</span> <span class="p">/&gt;</span>
+</pre></div>
+
+<h3 id="4-l-o-teste-da-ligação-à-api-estadoapi">4.l O teste da ligação à API (EstadoApi)</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.l</div><div class="k">Ação</div><div class="v"><span class="badge b-criar">Criar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>RCLAPI/EstadoApi.razor</code></div><div class="k">Como lá chegar</div><div class="v">clique direito em RCLAPI > Adicionar > Componente Razor > <code>EstadoApi.razor</code></div></div>
+<p class="lbl what"><strong>O que vamos fazer.</strong> Um componente que pergunta à API pelos hotéis e mostra só o status code. A Home das duas apps já o usa (<code>&lt;EstadoApi /&gt;</code>).</p>
+<p class="file"><code>RCLAPI/EstadoApi.razor</code> (ficheiro completo)</p>
+<div class="hl"><pre><span></span>@inject HttpClient Http
+
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"alert @classe"</span> <span class="na">role</span><span class="o">=</span><span class="s">"status"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">strong</span><span class="p">&gt;</span>RESTfulAPI:<span class="p">&lt;/</span><span class="nt">strong</span><span class="p">&gt;</span> @mensagem
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+
+@code {
+    private string mensagem = "a verificar a ligação...";
+    private string classe = "alert-secondary";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Pede a lista de hotéis e só olha para o status code
+            var resposta = await Http.GetAsync("api/hoteis");
+
+            mensagem = $"{(int)resposta.StatusCode} {resposta.StatusCode} em {Http.BaseAddress}api/hoteis";
+            classe = resposta.IsSuccessStatusCode ? "alert-success" : "alert-warning";
+        }
+        catch (Exception ex)
+        {
+            // Não chegou resposta nenhuma: API parada, porta errada ou endereço mal escrito
+            mensagem = $"sem ligação a {Http.BaseAddress} ({ex.Message})";
+            classe = "alert-danger";
+        }
+    }
+}
+</pre></div>
+
+<p>Verde: a API respondeu 200. Amarelo: chegou uma resposta de erro (com o túnel e a API parada, o túnel responde 502). Vermelho: não chegou resposta nenhuma (API parada em localhost, porta errada, endereço do túnel mal escrito).</p>
+<h3 id="4-m-o-ícone-e-o-ecrã-de-arranque-do-maui">4.m O ícone e o ecrã de arranque do MAUI</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">4.m</div><div class="k">Ação</div><div class="v"><span class="badge b-copiar">Copiar</span> <span class="badge b-alterar">Alterar ficheiro</span></div><div class="k">Onde</div><div class="v"><code>MyHotelsMAUI/Resources/AppIcon/appiconfg.svg</code>, <code>Resources/Splash/splash.svg</code> e <code>MyHotelsMAUI.csproj</code></div><div class="k">Como lá chegar</div><div class="v">copiar do Explorador do Windows por cima dos do template; duplo clique no projeto MyHotelsMAUI abre o .csproj</div></div>
+<p class="lbl what"><strong>O que vamos fazer.</strong> Trocar o ".NET" roxo do template pelo símbolo MyHotels: no ícone da app instalada e no ecrã que aparece enquanto a app arranca.</p>
+<p>Copiar <code>docs/logo/appiconfg.svg</code> para <code>Resources/AppIcon/</code> e <code>docs/logo/splash.svg</code> para <code>Resources/Splash/</code>, por cima dos que lá estão. São o símbolo do logótipo sem o fundo: o fundo é a cor que se dá no <code>.csproj</code>. No <code>MyHotelsMAUI.csproj</code>, mudar a cor das duas linhas de <code>#512BD4</code> (o roxo do .NET) para <code>#12355B</code> (o azul-marinho do logótipo):</p>
+<p class="file"><code>MyHotelsMAUI/MyHotelsMAUI.csproj</code> (excerto: só muda o <code>Color</code>)</p>
+<div class="hl"><pre><span></span><span class="w">    </span><span class="cm">&lt;!-- App Icon --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;MauiIcon</span><span class="w"> </span><span class="na">Include=</span><span class="s">"Resources\AppIcon\appicon.svg"</span><span class="w"> </span><span class="na">ForegroundFile=</span><span class="s">"Resources\AppIcon\appiconfg.svg"</span><span class="w"> </span><span class="na">Color=</span><span class="s">"#12355B"</span><span class="w"> </span><span class="nt">/&gt;</span>
+
+<span class="w">    </span><span class="cm">&lt;!-- Splash Screen --&gt;</span>
+<span class="w">    </span><span class="nt">&lt;MauiSplashScreen</span><span class="w"> </span><span class="na">Include=</span><span class="s">"Resources\Splash\splash.svg"</span><span class="w"> </span><span class="na">Color=</span><span class="s">"#12355B"</span><span class="w"> </span><span class="na">BaseSize=</span><span class="s">"128,128"</span><span class="w"> </span><span class="nt">/&gt;</span>
+</pre></div>
+
+<p class="lbl note"><strong>Nota.</strong> O MAUI gera os ícones de todos os tamanhos (Windows, Android, iOS) a partir destes SVG ao compilar. Se o ícone antigo continuar a aparecer no Android, desinstalar a app do emulador e voltar a correr.</p>
+<h2 id="5-compilar-e-correr">5. Compilar e correr</h2>
+<h3 id="5-a-a-app-web">5.a A app Web</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">5.a</div><div class="k">Ação</div><div class="v"><span class="badge b-compilar">Compilar</span> <span class="badge b-executar">Executar</span></div><div class="k">Onde</div><div class="v">Visual Studio</div><div class="k">Como lá chegar</div><div class="v">Ctrl+Shift+B; depois Vários projetos de inicialização (5.c) ou: arrancar a API, e depois <code>MyHotelsBlazor</code> > https > ▶</div></div>
+<p class="lbl check"><strong>Verificar.</strong> Quatro coisas: (1) a página tem estilos (menu escuro, com o logótipo branco no topo); (2) aparece o logótipo na Home, e o símbolo no separador do browser; (3) o teste da API está verde, "200 OK em https://localhost:7160/api/hoteis"; (4) Alojamentos e Reservas abrem as páginas provisórias, e F5 no browser em <code>/alojamentos</code> volta a abrir a página (sem 404).</p>
+<h3 id="5-b-a-app-maui-windows-e-android">5.b A app MAUI: Windows e Android</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">5.b</div><div class="k">Ação</div><div class="v"><span class="badge b-executar">Executar</span></div><div class="k">Onde</div><div class="v">Visual Studio</div><div class="k">Como lá chegar</div><div class="v">projeto de arranque <code>MyHotelsMAUI</code> > Windows Machine > ▶; depois o emulador Android > ▶</div></div>
+<p class="lbl check"><strong>Verificar.</strong> Em Windows Machine, o ecrã de arranque azul com o símbolo MyHotels, e depois a mesma Home com o teste verde. No Android, o teste só fica verde com o túnel: <code>UsarTunel = true</code> no <code>AppConfig</code> e a API a correr com o túnel ativo (no emulador, <code>localhost</code> é o próprio telemóvel).</p>
+<h3 id="5-c-tudo-ao-mesmo-tempo">5.c Tudo ao mesmo tempo</h3>
+<div class="passo"><div class="k">Passo</div><div class="v">5.c</div><div class="k">Ação</div><div class="v"><span class="badge b-executar">Executar</span></div><div class="k">Onde</div><div class="v">solução <code>MyHotelsAPI</code></div><div class="k">Como lá chegar</div><div class="v">clique direito na solução > Configurar Projetos de Inicialização... > Vários projetos de inicialização > Iniciar em <code>RESTfulAPI</code>, <code>MyHotelsBlazor</code> e <code>MyHotelsMAUI</code> > OK > ▶</div></div>
+<p class="lbl check"><strong>Verificar.</strong> Abrem o Swagger, a app Web e a janela MAUI. Com a Gestão de Hotéis a correr noutra janela do Visual Studio (solução <code>MyHotels</code>): desativar um hotel na Gestão e voltar a fazer o pedido no Swagger: o hotel deixa de aparecer. As três aplicações, uma base de dados.</p>
+<h2 id="6-ponto-de-situação">6. Ponto de situação</h2>
+<h3 id="6-1-como-fica-a-solução">6.1 Como fica a solução</h3>
+<pre class="tree">Solução &#x27;MyHotelsAPI&#x27; (7 projetos; a Gestão está na solução &#x27;MyHotels&#x27;)
+├── RESTfulAPI                (guia da API)
+├── MyHotelsBlazor
+│   ├── Components/Layout/MainLayout.razor, Pages/Home.razor, Error.razor
+│   ├── Components/_Imports.razor, App.razor, Routes.razor
+│   ├── wwwroot/images/myhotels.png
+│   └── Program.cs
+├── MyHotelsMAUI
+│   ├── Components/Layout/MainLayout.razor, Pages/Home.razor, _Imports.razor, Routes.razor
+│   ├── Resources/AppIcon/appiconfg.svg, Resources/Splash/splash.svg  (logótipo)
+│   ├── wwwroot/index.html, images/myhotels.png
+│   └── MauiProgram.cs
+├── RCLAPI          AppConfig.cs, EstadoApi.razor, _Imports.razor
+├── RCLComum        Shared/NavMenu.razor (+ .css), wwwroot/bootstrap, app.css, favicon.png,
+│                   logo-myhotels-branco.png
+├── RCLAlojamentos  Pages/AlojamentosComponent.razor
+└── RCLReservas     Pages/ReservasComponent.razor</pre>
+<h3 id="6-2-lista-de-verificação">6.2 Lista de verificação</h3>
+<ul><li>Seis projetos novos na solução MyHotelsAPI, todos em .NET 8; as RCL sem <code>FrameworkReference</code>.</li><li>Referências só para baixo (4.a); nenhum projeto do frontend referencia a API.</li><li>O logótipo no menu e na Home, o símbolo no favicon, no ícone e no ecrã de arranque do MAUI.</li><li><code>Microsoft.Extensions.Http</code> 8.0.1 no <code>MyHotelsMAUI</code>.</li><li>Nenhum <code>NavMenu</code>, <code>Counter</code> ou <code>Weather</code> nas apps; o CSS com <code>_content/RCLComum/</code>.</li><li>Os dois <code>Routes.razor</code> e o <code>Program.cs</code> com as três assemblies.</li><li>O <code>HttpClient</code> registado nas duas apps; o <code>EstadoApi</code> verde na Web e em Windows; verde no Android com o túnel.</li></ul>
+<h3 id="6-3-erros-frequentes">6.3 Erros frequentes</h3>
+<div class="tw"><table><thead><tr><th>Sintoma</th><th>Causa provável</th><th>Onde corrigir</th></tr></thead><tbody><tr><td>NETSDK1082 "no runtime pack for Microsoft.AspNetCore.App ... android"</td><td>uma RCL criada com "Páginas e visualizações de suporte"</td><td>3.a</td></tr><tr><td>NU1201 "não é compatível com net8.0"</td><td>uma RCL ou a Web criada em .NET 9</td><td><code>&lt;TargetFramework&gt;net8.0&lt;/TargetFramework&gt;</code> no .csproj</td></tr><tr><td>NotSupportedException "... does not support the render mode" no MAUI</td><td>um componente com <code>@rendermode</code></td><td>tirá-lo; a Web usa o do <code>App.razor</code></td></tr><tr><td>Página sem estilos</td><td>caminhos sem <code>_content/RCLComum/</code></td><td>4.c, 4.d</td></tr><tr><td>RZ9985 "Multiple components use the tag 'NavMenu'"</td><td>ficou um <code>NavMenu</code> numa app</td><td>4.c</td></tr><tr><td>RZ10012 para <code>NavMenu</code></td><td>falta <code>@using RCLComum.Shared</code> na app</td><td>4.f</td></tr><tr><td>CS1061 <code>AddHttpClient</code> no <code>MauiProgram.cs</code></td><td>falta o pacote</td><td>4.b</td></tr><tr><td>"Cannot provide a value for property 'Http'"</td><td>o <code>HttpClient</code> não está registado nessa app</td><td>4.i, 4.j</td></tr><tr><td>404 ao recarregar <code>/alojamentos</code> na Web</td><td>falta o <code>AddAdditionalAssemblies</code></td><td>4.i</td></tr><tr><td>EstadoApi vermelho</td><td>a API não está a correr, a porta está errada, ou no Android sem túnel</td><td>4.e</td></tr><tr><td>EstadoApi amarelo 502 com o túnel</td><td>a API está parada (o túnel responde por ela)</td><td>arrancar a API com o túnel ativo</td></tr><tr><td>Android: "could not find a part of the path", ou APT2098 "failed to open file"</td><td>caminho da solução demasiado comprido</td><td>mover o repositório para uma pasta curta (0.4)</td></tr><tr><td>O logótipo do menu não aparece (só o texto MyHotels)</td><td>falta o <code>logo-myhotels-branco.png</code> em <code>RCLComum/wwwroot</code></td><td>4.c</td></tr></tbody></table></div>
+<h3 id="6-4-o-que-vem-a-seguir">6.4 O que vem a seguir</h3>
+<ul><li>Copiar os DTOs da API (<code>HotelDto</code>, <code>AlojamentoDto</code>, <code>CategoriaDto</code>, <code>DisponibilidadeDto</code>...) para a <code>RCLAPI</code>, e criar lá os serviços (<code>IHoteisService</code>, <code>IAlojamentosService</code>) que usam o <code>HttpClient</code>, como nas próximas fichas.</li><li>Na <code>RCLComum</code>: o cartão de alojamento e o friso (máximo de três frisos, como pede a V2 do enunciado: hotel, alojamentos desse hotel, características).</li><li>Na <code>RCLAlojamentos</code>: a Home com o destaque aleatório, a pesquisa e os filtros, o detalhe com a escolha de datas e quantidades.</li><li>Na <code>RCLReservas</code>: o carrinho de reserva e, depois do login com JWT (fase seguinte da API), finalizar a reserva e as minhas reservas.</li><li>A interface tem de seguir as figuras do enunciado: na V2, uma interface muito diferente é motivo de reprovação.</li></ul>
+</main>
+</div>
+<script>
+document.querySelectorAll('.hl').forEach(function (box) {
+  var wrap = document.createElement('div');
+  wrap.className = 'codebox';
+  box.parentNode.insertBefore(wrap, box);
+  wrap.appendChild(box);
+  var b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copiar';
+  b.addEventListener('click', function () {
+    var txt = box.querySelector('pre').textContent.replace(/\n$/, '');
+    var done = function () { b.textContent = 'Copiado'; b.classList.add('ok'); setTimeout(function () { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1500); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(done);
+    } else {
+      var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+  wrap.appendChild(b);
+});
+var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+var heads = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+function mark() {
+  var i = heads.length - 1;
+  while (i > 0 && (!heads[i] || heads[i].getBoundingClientRect().top > 80)) i--;
+  links.forEach(function (a, k) { a.classList.toggle('active', k === i); });
+}
+document.addEventListener('scroll', mark, { passive: true }); mark();
+</script>
+</body>
+</html>

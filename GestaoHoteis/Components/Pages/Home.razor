@@ -1,7 +1,120 @@
-﻿@page "/"
+﻿@* @page "/": a página da raiz do site. Para quem gere, é um painel com os números do dia. *@
+@page "/"
+@* Do framework: o EF Core (IDbContextFactory, CountAsync, ...) *@
+@using Microsoft.EntityFrameworkCore
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
 
-<PageTitle>Home</PageTitle>
+<PageTitle>@AppConfig.tituloHomePage</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>@AppConfig.tituloHomePage · @AppConfig.subtituloHomePage</h1>
 
-Welcome to your new app.
+@* Sem perfil de gestão (ou sem sessão), só a apresentação. Com perfil, o painel. *@
+<AuthorizeView Roles="@Perfis.Gestao">
+    <Authorized>
+        @if (painel is null)
+        {
+            <p><em>A carregar...</em></p>
+        }
+        else
+        {
+            <div class="row g-3 mt-2">
+                <div class="col-sm-6 col-lg-4">
+                    <a href="reservas?estado=Pendente" class="card text-decoration-none h-100 border-warning">
+                        <div class="card-body">
+                            <div class="display-6">@painel.ReservasPendentes</div>
+                            <div class="text-muted">Reservas por confirmar</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <a href="pagamentos" class="card text-decoration-none h-100">
+                        <div class="card-body">
+                            <div class="display-6">@painel.PagamentosPendentes</div>
+                            <div class="text-muted">Pagamentos pendentes</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <a href="utilizadores?estado=Pendente" class="card text-decoration-none h-100">
+                        <div class="card-body">
+                            <div class="display-6">@painel.UtilizadoresPendentes</div>
+                            <div class="text-muted">Utilizadores à espera de aprovação</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <a href="hoteis" class="card text-decoration-none h-100">
+                        <div class="card-body">
+                            <div class="display-6">@painel.Hoteis</div>
+                            <div class="text-muted">Hotéis e aparthotéis ativos</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <a href="alojamentos" class="card text-decoration-none h-100">
+                        <div class="card-body">
+                            <div class="display-6">@painel.AlojamentosAtivos <small class="fs-5 text-muted">/ @painel.Alojamentos</small></div>
+                            <div class="text-muted">Alojamentos ativos / total</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <a href="reservas?estado=Confirmada" class="card text-decoration-none h-100">
+                        <div class="card-body">
+                            <div class="display-6">@painel.Faturado.ToString("N2") €</div>
+                            <div class="text-muted">Recebido (pagamentos pagos)</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        }
+    </Authorized>
+    <NotAuthorized>
+        @* O logótipo (versão para fundo claro). *@
+        <img src="img/logo-myhotels.png" alt="@AppConfig.tituloHomePage" class="mt-3" style="height: 96px" />
+        <p class="lead mt-3">
+            Aplicação de gestão dos hotéis e aparthotéis da cadeia @AppConfig.tituloHomePage,
+            reservada a funcionários e administradores.
+        </p>
+        <p>Faça login com uma conta de gestão para ver o painel.</p>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    // Os números do painel, num record só com dados.
+    private record Painel(int ReservasPendentes, int PagamentosPendentes, int UtilizadoresPendentes,
+        int Hoteis, int Alojamentos, int AlojamentosAtivos, decimal Faturado);
+
+    private Painel? painel;
+
+    // O estado de autenticação, entregue a todos os componentes pelo
+    // AddCascadingAuthenticationState do Program.cs.
+    [CascadingParameter]
+    private Task<AuthenticationState>? EstadoAutenticacao { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (EstadoAutenticacao is null)
+        {
+            return;
+        }
+
+        // Só vai à base de dados para quem pode ver o painel.
+        var utilizador = (await EstadoAutenticacao).User;
+        if (!utilizador.IsInRole(Perfis.Admin) && !utilizador.IsInRole(Perfis.Funcionario))
+        {
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+        painel = new Painel(
+            await context.Reservas.CountAsync(r => r.Estado == EstadoReserva.Pendente),
+            await context.Pagamentos.CountAsync(p => p.Estado == EstadoPagamento.Pendente),
+            await context.Users.CountAsync(u => u.Estado == EstadoUtilizador.Pendente),
+            await context.Hoteis.CountAsync(h => h.Ativo),
+            await context.Alojamentos.CountAsync(),
+            await context.Alojamentos.CountAsync(a => a.Ativo),
+            await context.Pagamentos.Where(p => p.Estado == EstadoPagamento.Pago).SumAsync(p => (decimal?)p.Valor) ?? 0);
+    }
+}

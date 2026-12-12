@@ -1,0 +1,13 @@
+﻿@* @page "/sobre": é esta linha que faz do componente uma página, com endereço. *@
+@page "/sobre"
+
+<PageTitle>Sobre</PageTitle>
+
+<h1>Sobre nós</h1>
+
+@* Todos os textos vêm da classe AppConfig: mudam-se num só sítio. *@
+<p><b>@AppConfig.tituloHomePage</b> · @AppConfig.subtituloHomePage</p>
+<p>@AppConfig.enderecoHome</p>
+<p>Contactos:</p>
+<p>Email: @AppConfig.mail</p>
+<p>Telefone: @AppConfig.telefone</p>

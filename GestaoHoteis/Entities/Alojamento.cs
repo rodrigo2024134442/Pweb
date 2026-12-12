@@ -30,31 +30,12 @@ public class Alojamento : IValidatableObject
 
     public byte[]? Imagem { get; set; }
 
-    // Preço base, por noite e por unidade: o preço definido pelo hotel.
+    // Preço por noite e por unidade: o que os clientes veem e pagam.
     // [Column] fixa o tipo da coluna: 10 dígitos no total, 2 decimais.
     // Para dinheiro usa-se decimal, e não double, para não haver erros de arredondamento.
     [Column(TypeName = "decimal(10,2)")]
-    [Range(0.01, 99999999.99, ErrorMessage = "O preço base tem de ser maior do que zero.")]
-    public decimal PrecoBase { get; set; }
-
-    // Percentagem somada ao preço base para obter o preço de venda.
-    // 20 quer dizer: preço final = preço base + 20 %.
-    [Column(TypeName = "decimal(5,2)")]
-    [Range(0, 200, ErrorMessage = "A percentagem tem de estar entre 0 e 200.")]
-    public decimal Margem { get; set; }
-
-    // Preço final, o que os clientes veem: preço base + percentagem.
-    // É uma coluna calculada pela base de dados (ApplicationDbContext): o SQL Server
-    // recalcula-a sempre que o preço base ou a percentagem mudam. Por isso o set é private:
-    // ninguém a escreve no código, só o EF Core a lê.
-    [Column(TypeName = "decimal(10,2)")]
-    public decimal PrecoFinal { get; private set; }
-
-    // Fórmula do preço final, escrita num só sítio. A coluna calculada da base de dados
-    // usa a mesma conta (ver ApplicationDbContext); aqui serve para calcular antes de gravar
-    // (pré-visualização nos formulários, dados de exemplo).
-    public static decimal CalculaPrecoFinal(decimal precoBase, decimal margem)
-        => Math.Round(precoBase * (1 + margem / 100m), 2);
+    [Range(0.01, 99999999.99, ErrorMessage = "O preço tem de ser maior do que zero.")]
+    public decimal Preco { get; set; }
 
     // Número de hóspedes que cada unidade comporta.
     [Range(1, 20, ErrorMessage = "A capacidade tem de estar entre 1 e 20 hóspedes.")]
@@ -82,12 +63,6 @@ public class Alojamento : IValidatableObject
     // Relação com Categoria (obrigatória).
     public int CategoriaId { get; set; }
     public Categoria categoria { get; set; } = null!;
-
-    // Relação com ModoDisponibilizacao (opcional).
-    // É opcional porque a chave estrangeira é int?, que aceita NULL:
-    // um alojamento pode ser gravado sem modo e recebê-lo mais tarde.
-    public int? ModoDisponibilizacaoId { get; set; }
-    public ModoDisponibilizacao? modoDisponibilizacao { get; set; }
 
     // Navegação de coleção: as linhas de reserva que pedem este alojamento.
     // Serve para saber se se pode apagar o alojamento (RN: só sem reservas).

@@ -15,7 +15,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Morada> Moradas { get; set; }
     public DbSet<Hotel> Hoteis { get; set; }
     public DbSet<Categoria> Categorias { get; set; }
-    public DbSet<ModoDisponibilizacao> ModosDisponibilizacao { get; set; }
     public DbSet<Alojamento> Alojamentos { get; set; }
     public DbSet<Reserva> Reservas { get; set; }
     public DbSet<ReservaItem> ReservaItens { get; set; }
@@ -34,7 +33,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         // O SQL Server não distingue maiúsculas: "Suite" e "suite" contam como iguais.
         builder.Entity<Hotel>().HasIndex(h => h.Nome).IsUnique();
         builder.Entity<Categoria>().HasIndex(c => c.Nome).IsUnique();
-        builder.Entity<ModoDisponibilizacao>().HasIndex(m => m.Nome).IsUnique();
         // O nome de um alojamento é único dentro do hotel (dois hotéis podem ter
         // um "Quarto Duplo Standard"), por isso o índice tem duas colunas.
         builder.Entity<Alojamento>().HasIndex(a => new { a.HotelId, a.Nome }).IsUnique();
@@ -50,12 +48,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<Alojamento>()
             .HasOne(a => a.categoria).WithMany(c => c.Alojamentos)
             .HasForeignKey(a => a.CategoriaId).OnDelete(DeleteBehavior.Restrict);
-
-        // SetNull: ao apagar um modo de disponibilização, os alojamentos que o usavam
-        // ficam sem modo (a chave estrangeira passa a NULL) em vez de serem apagados.
-        builder.Entity<Alojamento>()
-            .HasOne(a => a.modoDisponibilizacao).WithMany(m => m.Alojamentos)
-            .HasForeignKey(a => a.ModoDisponibilizacaoId).OnDelete(DeleteBehavior.SetNull);
 
         builder.Entity<Hotel>()
             .HasOne(h => h.morada).WithMany()
@@ -85,21 +77,11 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasOne(p => p.reserva).WithOne(r => r.pagamento)
             .HasForeignKey<Pagamento>(p => p.ReservaId).OnDelete(DeleteBehavior.Cascade);
 
-        // ---------- Preço final: coluna calculada ----------
-        // O SQL Server calcula PrecoFinal = preço base + percentagem, e guarda o resultado
-        // (stored: true), por isso as listagens podem filtrar e ordenar por ele na base de dados.
-        // É a mesma conta de Alojamento.CalculaPrecoFinal. O CAST fixa o tipo do resultado
-        // em decimal(10,2); sem ele, o SQL Server guardava-o com 8 casas decimais.
-        builder.Entity<Alojamento>()
-            .Property(a => a.PrecoFinal)
-            .HasComputedColumnSql("CAST(ROUND([PrecoBase] * (1 + [Margem] / 100), 2) AS decimal(10,2))", stored: true);
-
         // ---------- Restrições CHECK ----------
         // A base de dados recusa linhas que não cumpram estas condições.
         builder.Entity<Alojamento>().ToTable(t =>
         {
-            t.HasCheckConstraint("CK_Alojamentos_PrecoBase", "[PrecoBase] > 0");
-            t.HasCheckConstraint("CK_Alojamentos_Margem", "[Margem] >= 0");
+            t.HasCheckConstraint("CK_Alojamentos_Preco", "[Preco] > 0");
             t.HasCheckConstraint("CK_Alojamentos_Unidades", "[Unidades] >= 0");
             // Ativo e reservável implica ter unidades. [Ativo] e [ParaReserva] são bit (0 ou 1).
             t.HasCheckConstraint("CK_Alojamentos_AtivoComUnidades",

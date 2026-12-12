@@ -9,3 +9,11 @@
 @using Microsoft.JSInterop
 @using GestaoHoteis
 @using GestaoHoteis.Components
+@* As nossas classes: o contexto, o utilizador e os perfis (Data) e as entidades (Entities). *@
+@using GestaoHoteis.Data
+@using GestaoHoteis.Entities
+@* Os contratos dos nossos serviços, que as páginas pedem com @inject.
+   O namespace das classes (GestaoHoteis.Services) fica de fora de propósito: só o Program.cs as conhece. *@
+@using GestaoHoteis.Interfaces
+@* Os nossos componentes partilhados (Aviso, Confirmacao). *@
+@using GestaoHoteis.Components.Shared

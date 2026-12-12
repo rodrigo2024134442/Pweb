@@ -27,7 +27,7 @@ public class ReservaItem
     [Range(1, 99, ErrorMessage = "A quantidade tem de estar entre 1 e 99.")]
     public int Quantidade { get; set; } = 1;
 
-    // Preço por noite e por unidade NO MOMENTO DA RESERVA (uma cópia do preço final).
+    // Preço por noite e por unidade NO MOMENTO DA RESERVA (uma cópia do preço do alojamento).
     // Guarda-se aqui para que, se o hotel mudar o preço depois, as reservas antigas
     // continuem a mostrar o que o cliente combinou.
     [Column(TypeName = "decimal(10,2)")]
