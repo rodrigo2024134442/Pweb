@@ -1,0 +1,112 @@
+﻿@page "/categorias/delete"
+@* Do framework: o [Authorize] e o EF Core (IDbContextFactory, Include, ...) *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Nosso: as entidades (já estão no _Imports.razor; o scaffolding repete-as) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+@inject IMensagensService Mensagens
+
+<PageTitle>Apagar</PageTitle>
+
+<h1>Apagar registo</h1>
+
+<Aviso Erro="@erro" />
+
+<div>
+    <h4>Categoria</h4>
+    <hr />
+    @if (categoria is null)
+    {
+        <p><em>A carregar...</em></p>
+    }
+    else
+    {
+        <img src="@Imagens.Src(categoria.Imagem, categoria.UrlImagem)" class="img-thumbnail mb-3"
+             style="width:200px" alt="@categoria.Nome" />
+
+        <dl class="row">
+            <dt class="col-sm-2">Nome</dt>
+            <dd class="col-sm-10">@categoria.Nome</dd>
+            <dt class="col-sm-2">Ordem</dt>
+            <dd class="col-sm-10">@categoria.Ordem</dd>
+        </dl>
+
+        @* A relação Categoria-Alojamento é obrigatória e SEM cascata (Restrict):
+           a base de dados não deixa apagar uma categoria que ainda tenha alojamentos.
+           A página diz isso antes, e nem mostra o botão. *@
+        @if (nAlojamentos > 0)
+        {
+            <p class="text-danger">
+                Esta categoria tem @nAlojamentos alojamento(s) e não pode ser apagada.
+                Mude primeiro esses alojamentos para outra categoria.
+            </p>
+            <a href="/categorias" class="btn btn-outline-secondary" title="Voltar à listagem">
+                <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+            </a>
+        }
+        else
+        {
+            <h3>Tem a certeza de que quer apagar este registo?</h3>
+            <EditForm method="post" Model="categoria" OnValidSubmit="DeleteCategoria" FormName="delete" Enhance>
+                <button type="submit" class="btn btn-danger" title="Apagar">
+                    <img src="/img/deleteicon.png" style="height:30px" alt="Apagar" />
+                </button> |
+                <a href="/categorias" class="btn btn-outline-secondary" title="Voltar à listagem">
+                    <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+                </a>
+            </EditForm>
+        }
+    }
+</div>
+
+@code {
+    private Categoria? categoria;
+    private string? erro;
+
+    // Quantos alojamentos pertencem a esta categoria.
+    private int nAlojamentos;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        categoria = await context.Categorias.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (categoria is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+
+        nAlojamentos = await context.Alojamentos.CountAsync(a => a.CategoriaId == Id);
+    }
+
+    // Delete: Remove marca o objeto para apagar; SaveChangesAsync faz o DELETE.
+    private async Task DeleteCategoria()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Categorias.Remove(categoria!);
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            // Entretanto alguém pôs um alojamento nesta categoria: a base de dados recusou (Restrict).
+            erro = "Não foi possível apagar: a categoria passou a ter alojamentos.";
+            return;
+        }
+
+        Mensagens.Sucesso("Categoria apagada.");
+        NavigationManager.NavigateTo("/categorias");
+    }
+}

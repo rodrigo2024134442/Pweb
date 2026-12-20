@@ -1,0 +1,112 @@
+﻿@page "/alojamentos/delete"
+@* Do framework: o [Authorize] e o EF Core (IDbContextFactory, Include, ...) *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Nosso: as entidades (já estão no _Imports.razor; o scaffolding repete-as) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+@inject IMensagensService Mensagens
+
+<PageTitle>Apagar</PageTitle>
+
+<h1>Apagar registo</h1>
+
+<Aviso Erro="@erro" />
+
+<div>
+    <h4>Alojamento</h4>
+    <hr />
+    @if (alojamento is null)
+    {
+        <p><em>A carregar...</em></p>
+    }
+    else
+    {
+        <img src="@Imagens.Src(alojamento.Imagem, alojamento.UrlImagem)" class="img-thumbnail mb-3"
+             style="width:200px" alt="@alojamento.Nome" />
+
+        <dl class="row">
+            <dt class="col-sm-2">Nome</dt>
+            <dd class="col-sm-10">@alojamento.Nome</dd>
+            <dt class="col-sm-2">Hotel</dt>
+            <dd class="col-sm-10">@alojamento.hotel.Nome</dd>
+            <dt class="col-sm-2">Preço</dt>
+            <dd class="col-sm-10">@alojamento.Preco.ToString("N2") €</dd>
+        </dl>
+
+        @* Regra de negócio do enunciado: apagar "fisicamente" só se não houver reservas
+           deste alojamento. A base de dados também o garante (Restrict em ReservaItens). *@
+        @if (nReservas > 0)
+        {
+            <p class="text-danger">
+                Este alojamento aparece em @nReservas reserva(s) e não pode ser apagado.
+                Para o retirar da venda, desative-o na listagem.
+            </p>
+            <a href="/alojamentos" class="btn btn-outline-secondary" title="Voltar à listagem">
+                <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+            </a>
+        }
+        else
+        {
+            <h3>Tem a certeza de que quer apagar este registo?</h3>
+            <EditForm method="post" Model="alojamento" OnValidSubmit="DeleteAlojamento" FormName="delete" Enhance>
+                <button type="submit" class="btn btn-danger" title="Apagar">
+                    <img src="/img/deleteicon.png" style="height:30px" alt="Apagar" />
+                </button> |
+                <a href="/alojamentos" class="btn btn-outline-secondary" title="Voltar à listagem">
+                    <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+                </a>
+            </EditForm>
+        }
+    }
+</div>
+
+@code {
+    private Alojamento? alojamento;
+    private string? erro;
+    private int nReservas;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        alojamento = await context.Alojamentos.Include(a => a.hotel).FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (alojamento is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+
+        nReservas = await context.ReservaItens.CountAsync(i => i.AlojamentoId == Id);
+    }
+
+    // Delete: Remove + SaveChangesAsync faz o DELETE. Só se chega aqui sem reservas.
+    private async Task DeleteAlojamento()
+    {
+        using var context = DbFactory.CreateDbContext();
+        // Remove marca só o alojamento para apagar. O hotel, que veio no Include,
+        // fica ligado ao contexto como "sem alterações": não é apagado.
+        context.Alojamentos.Remove(alojamento!);
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            erro = "Não foi possível apagar: o alojamento passou a ter reservas.";
+            return;
+        }
+
+        Mensagens.Sucesso("Alojamento apagado.");
+        NavigationManager.NavigateTo("/alojamentos");
+    }
+}

@@ -1,0 +1,112 @@
+﻿@page "/hoteis/delete"
+@* Do framework: o [Authorize] e o EF Core (IDbContextFactory, Include, ...) *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Nosso: as entidades (já estão no _Imports.razor; o scaffolding repete-as) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+@inject IMensagensService Mensagens
+
+<PageTitle>Apagar</PageTitle>
+
+<h1>Apagar registo</h1>
+
+<Aviso Erro="@erro" />
+
+<div>
+    <h4>Hotel</h4>
+    <hr />
+    @if (hotel is null)
+    {
+        <p><em>A carregar...</em></p>
+    }
+    else
+    {
+        <img src="@Imagens.Src(hotel.Imagem, hotel.UrlImagem)" class="img-thumbnail mb-3"
+             style="width:200px" alt="@hotel.Nome" />
+
+        <dl class="row">
+            <dt class="col-sm-2">Nome</dt>
+            <dd class="col-sm-10">@hotel.Nome</dd>
+            <dt class="col-sm-2">Localização</dt>
+            <dd class="col-sm-10">@hotel.morada.Cidade</dd>
+        </dl>
+
+        @* Um hotel com alojamentos ou reservas não se apaga (Restrict na base de dados):
+           perdiam-se dados de clientes. Em vez disso, desativa-se (Editar > Ativo). *@
+        @if (nAlojamentos > 0 || nReservas > 0)
+        {
+            <p class="text-danger">
+                Este hotel tem @nAlojamentos alojamento(s) e @nReservas reserva(s) e não pode ser apagado.
+                Para o retirar da venda, edite-o e desmarque "Ativo".
+            </p>
+            <a href="/hoteis" class="btn btn-outline-secondary" title="Voltar à listagem">
+                <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+            </a>
+        }
+        else
+        {
+            <h3>Tem a certeza de que quer apagar este registo?</h3>
+            <EditForm method="post" Model="hotel" OnValidSubmit="DeleteHotel" FormName="delete" Enhance>
+                <button type="submit" class="btn btn-danger" title="Apagar">
+                    <img src="/img/deleteicon.png" style="height:30px" alt="Apagar" />
+                </button> |
+                <a href="/hoteis" class="btn btn-outline-secondary" title="Voltar à listagem">
+                    <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+                </a>
+            </EditForm>
+        }
+    }
+</div>
+
+@code {
+    private Hotel? hotel;
+    private string? erro;
+    private int nAlojamentos;
+    private int nReservas;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        hotel = await context.Hoteis.Include(h => h.morada).FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (hotel is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+
+        nAlojamentos = await context.Alojamentos.CountAsync(a => a.HotelId == Id);
+        nReservas = await context.Reservas.CountAsync(r => r.HotelId == Id);
+    }
+
+    // Delete: apaga o hotel e a sua morada (a morada é só deste hotel).
+    // O EF Core apaga primeiro o hotel e depois a morada, pela ordem das chaves estrangeiras.
+    private async Task DeleteHotel()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Hoteis.Remove(hotel!);
+        context.Moradas.Remove(hotel!.morada);
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            erro = "Não foi possível apagar: o hotel passou a ter alojamentos ou reservas.";
+            return;
+        }
+
+        Mensagens.Sucesso("Hotel apagado.");
+        NavigationManager.NavigateTo("/hoteis");
+    }
+}

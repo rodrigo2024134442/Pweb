@@ -1,0 +1,97 @@
+﻿@page "/alojamentos/read"
+@* Do framework: o [Authorize] e o EF Core (IDbContextFactory, Include, ...) *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Nosso: as entidades (já estão no _Imports.razor; o scaffolding repete-as) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+@inject IReservasService Reservas
+
+<PageTitle>Detalhes</PageTitle>
+
+<h1>Detalhes do registo</h1>
+
+<div>
+    <h4>Alojamento</h4>
+    <hr />
+    @if (alojamento is null)
+    {
+        <p><em>A carregar...</em></p>
+    }
+    else
+    {
+        <img src="@Imagens.Src(alojamento.Imagem, alojamento.UrlImagem)" class="img-thumbnail mb-3"
+             style="width:200px" alt="@alojamento.Nome" />
+
+        <dl class="row">
+            <dt class="col-sm-3">Nome</dt>
+            <dd class="col-sm-9">@alojamento.Nome</dd>
+            <dt class="col-sm-3">Hotel</dt>
+            <dd class="col-sm-9">@alojamento.hotel.Nome</dd>
+            <dt class="col-sm-3">Categoria</dt>
+            <dd class="col-sm-9">@alojamento.categoria.Nome</dd>
+            <dt class="col-sm-3">Descrição</dt>
+            <dd class="col-sm-9">@alojamento.Descricao</dd>
+            <dt class="col-sm-3">Preço por noite</dt>
+            <dd class="col-sm-9"><strong>@alojamento.Preco.ToString("N2") €</strong></dd>
+            <dt class="col-sm-3">Capacidade</dt>
+            <dd class="col-sm-9">@alojamento.Capacidade hóspede(s) por unidade</dd>
+            <dt class="col-sm-3">Unidades</dt>
+            <dd class="col-sm-9">@alojamento.Unidades</dd>
+            <dt class="col-sm-3">Livres esta noite</dt>
+            <dd class="col-sm-9">@livresHoje (descontando as reservas confirmadas)</dd>
+            <dt class="col-sm-3">Estado</dt>
+            <dd class="col-sm-9">
+                @(alojamento.Ativo ? "Ativo" : "Inativo"),
+                @(alojamento.ParaReserva ? "disponível para reserva" : "só listagem")
+            </dd>
+            <dt class="col-sm-3">Reservas</dt>
+            <dd class="col-sm-9">@nReservas linha(s) de reserva</dd>
+        </dl>
+        <div>
+            <a href="@($"/alojamentos/update?id={alojamento.Id}")" title="Editar">
+                <img src="/img/editicon.png" style="height:30px" alt="Editar" />
+            </a> |
+            <a href="/alojamentos" class="btn btn-outline-secondary" title="Voltar à listagem">
+                <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+            </a>
+        </div>
+    }
+</div>
+
+@code {
+    private Alojamento? alojamento;
+    private int nReservas;
+    private int livresHoje;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        // Include das duas navegações, para mostrar os nomes.
+        alojamento = await context.Alojamentos
+            .Include(a => a.hotel)
+            .Include(a => a.categoria)
+            .FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (alojamento is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+
+        nReservas = await context.ReservaItens.CountAsync(i => i.AlojamentoId == Id);
+
+        // Unidades livres entre hoje e amanhã: a regra de disponibilidade do serviço de reservas.
+        var hoje = DateOnly.FromDateTime(DateTime.Today);
+        livresHoje = await Reservas.UnidadesLivresAsync(Id, hoje, hoje.AddDays(1));
+    }
+}

@@ -9,7 +9,7 @@
 @inject ILogger<Login> Logger
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
-@* Acrescentado: para ler o Estado do utilizador antes de o deixar entrar. *@
+@* Acrescentado: para ler o Estado e os perfis do utilizador antes de o deixar entrar. *@
 @inject UserManager<ApplicationUser> UserManager
 
 <PageTitle>Log in</PageTitle>
@@ -89,17 +89,32 @@
 
     public async Task LoginUser()
     {
-        // Acrescentado (regra de negócio): só entra quem estiver Activo.
-        // Pendente: ainda não foi aprovado. Inactivo: foi desativado.
+        // Acrescentado (regras de negócio): só entram administradores e funcionários, com a conta ativa.
+        // Só se diz porquê a quem acertou na palavra-passe: quem não a sabe recebe a mensagem
+        // normal de login inválido, e não fica a saber se o email existe.
         var utilizador = await UserManager.FindByEmailAsync(Input.Email);
-        if (utilizador is not null && utilizador.Estado != EstadoUtilizador.Activo)
+        if (utilizador is not null && await UserManager.CheckPasswordAsync(utilizador, Input.Password))
         {
-            errorMessage = utilizador.Estado == EstadoUtilizador.Pendente
-                ? "Erro: a conta ainda não foi aprovada por um funcionário."
-                : "Erro: a conta está desativada.";
-            return;
+            if (utilizador.Estado == EstadoUtilizador.Pendente)
+            {
+                errorMessage = "Erro: a conta ainda não foi aprovada por um funcionário.";
+                return;
+            }
+
+            if (utilizador.Estado != EstadoUtilizador.Activo)
+            {
+                errorMessage = "Erro: a conta está desativada.";
+                return;
+            }
+
+            if (!await UserManager.IsInRoleAsync(utilizador, Perfis.Admin)
+                && !await UserManager.IsInRoleAsync(utilizador, Perfis.Funcionario))
+            {
+                errorMessage = "Erro: a Gestão de Hotéis é só para administradores e funcionários.";
+                return;
+            }
         }
-        
+
         // This doesn't count login failures towards account lockout
         // To enable password failures to trigger account lockout, set lockoutOnFailure: true
         var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
@@ -121,7 +136,7 @@
         }
         else
         {
-            errorMessage = "Error: Invalid login attempt.";
+            errorMessage = "Erro: email ou palavra-passe errados.";
         }
     }
 

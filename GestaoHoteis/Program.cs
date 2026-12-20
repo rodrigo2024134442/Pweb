@@ -54,7 +54,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // AddIdentityCore regista o UserManager; AddSignInManager, o SignInManager;
 // AddRoles, o RoleManager. AddEntityFrameworkStores liga-os ao nosso contexto
 // e tem de vir depois de AddRoles.
-// RequireConfirmedAccount = false: quem se regista entra logo, sem confirmar o email.
+// RequireConfirmedAccount = false: não é preciso confirmar o email (quem aprova a conta é um funcionário).
 // Só em desenvolvimento, com emails de teste; numa aplicação publicada volta a true,
 // com um serviço de email a sério.
 builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)

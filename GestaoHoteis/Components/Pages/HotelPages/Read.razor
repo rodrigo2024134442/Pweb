@@ -1,0 +1,84 @@
+﻿@page "/hoteis/read"
+@* Do framework: o [Authorize] e o EF Core (IDbContextFactory, Include, ...) *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Nosso: as entidades (já estão no _Imports.razor; o scaffolding repete-as) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+
+<PageTitle>Detalhes</PageTitle>
+
+<h1>Detalhes do registo</h1>
+
+<div>
+    <h4>Hotel</h4>
+    <hr />
+    @if (hotel is null)
+    {
+        <p><em>A carregar...</em></p>
+    }
+    else
+    {
+        <img src="@Imagens.Src(hotel.Imagem, hotel.UrlImagem)" class="img-thumbnail mb-3"
+             style="width:200px" alt="@hotel.Nome" />
+
+        <dl class="row">
+            <dt class="col-sm-2">Nome</dt>
+            <dd class="col-sm-10">@hotel.Nome</dd>
+            <dt class="col-sm-2">Tipo</dt>
+            <dd class="col-sm-10">@hotel.Tipo</dd>
+            <dt class="col-sm-2">Estrelas</dt>
+            <dd class="col-sm-10 text-warning">@(new string('★', hotel.Estrelas))</dd>
+            <dt class="col-sm-2">Descrição</dt>
+            <dd class="col-sm-10">@hotel.Descricao</dd>
+            <dt class="col-sm-2">Morada</dt>
+            <dd class="col-sm-10">
+                @hotel.morada.Rua, @hotel.morada.Localidade<br />
+                @hotel.morada.CodigoPostal @hotel.morada.Cidade, @hotel.morada.Pais
+            </dd>
+            <dt class="col-sm-2">Estado</dt>
+            <dd class="col-sm-10">@(hotel.Ativo ? "Ativo" : "Inativo")</dd>
+            <dt class="col-sm-2">Alojamentos</dt>
+            <dd class="col-sm-10">
+                @* Leva à listagem de alojamentos já filtrada por este hotel (?hotel=Id). *@
+                <a href="@($"/alojamentos?hotel={hotel.Id}")">@nAlojamentos alojamento(s)</a>
+            </dd>
+        </dl>
+        <div>
+            <a href="@($"/hoteis/update?id={hotel.Id}")" title="Editar">
+                <img src="/img/editicon.png" style="height:30px" alt="Editar" />
+            </a> |
+            <a href="/hoteis" class="btn btn-outline-secondary" title="Voltar à listagem">
+                <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+            </a>
+        </div>
+    }
+</div>
+
+@code {
+    private Hotel? hotel;
+    private int nAlojamentos;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        hotel = await context.Hoteis.Include(h => h.morada).FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (hotel is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+
+        nAlojamentos = await context.Alojamentos.CountAsync(a => a.HotelId == Id);
+    }
+}

@@ -1,0 +1,112 @@
+﻿@page "/hoteis"
+@* Do framework: o [Authorize], o EF Core (IDbContextFactory, Include, ...) e a QuickGrid *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@* Nossos: as entidades e o contexto (já estão no _Imports.razor; o scaffolding repete-os) *@
+@using GestaoHoteis.Entities
+@using GestaoHoteis.Data
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* O Blazor chama o DisposeAsync quando se sai da página: liberta o contexto *@
+@implements IAsyncDisposable
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+
+<PageTitle>Hotéis</PageTitle>
+
+<h1>Listagem de Hotéis e Aparthotéis</h1>
+
+<Aviso />
+
+<p>
+    <a href="hoteis/create" title="Novo hotel">
+        <img src="/img/novo.png" style="height:50px" alt="Novo hotel" />
+    </a>
+</p>
+
+@* Filtro pelo tipo de estabelecimento. @bind:after volta a montar a consulta. *@
+<div class="d-flex gap-2 mb-2" style="max-width:320px">
+    <select class="form-select" @bind="tipo" @bind:after="MontaConsulta">
+        <option value="">Todos os tipos</option>
+        @foreach (var t in TipoEstabelecimento.Todos)
+        {
+            <option value="@t">@t</option>
+        }
+    </select>
+</div>
+
+<QuickGrid Class="table" Items="hoteis">
+    <TemplateColumn Context="hotel">
+        <img src="@Imagens.Src(hotel.Imagem, hotel.UrlImagem)" class="img-thumbnail"
+             style="width:100px" alt="@hotel.Nome" />
+    </TemplateColumn>
+    <PropertyColumn Property="hotel => hotel.Nome" Title="Nome" Sortable="true" />
+    <PropertyColumn Property="hotel => hotel.Tipo" Title="Tipo" Sortable="true" />
+    @* As estrelas como texto: uma ★ por estrela. *@
+    <TemplateColumn Context="hotel" Title="Estrelas" SortBy="@porEstrelas">
+        <span class="text-warning">@(new string('★', hotel.Estrelas))</span>
+    </TemplateColumn>
+    @* hotel.morada é a navegação: só vem preenchida por causa do Include (ver @code). *@
+    <PropertyColumn Property="hotel => hotel.morada.Cidade" Title="Localização" Sortable="true" />
+    <TemplateColumn Context="hotel" Title="Estado">
+        @if (hotel.Ativo)
+        {
+            <span class="badge bg-success">Ativo</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Inativo</span>
+        }
+    </TemplateColumn>
+
+    <TemplateColumn Context="hotel">
+        <a href="@($"hoteis/update?id={hotel.Id}")" title="Editar">
+            <img src="/img/editicon.png" style="height:30px" alt="Editar" />
+        </a> |
+        <a href="@($"hoteis/read?id={hotel.Id}")" title="Detalhes">
+            <img src="/img/detailsicon.png" style="height:30px" alt="Detalhes" />
+        </a> |
+        <a href="@($"hoteis/delete?id={hotel.Id}")" title="Apagar">
+            <img src="/img/deleteicon.png" style="height:30px" alt="Apagar" />
+        </a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    // Um contexto para toda a vida da página: a QuickGrid usa-o sempre que consulta.
+    private ApplicationDbContext context = default!;
+
+    // A consulta que a QuickGrid executa. Muda quando se filtra.
+    private IQueryable<Hotel> hoteis = default!;
+
+    // O tipo escolhido no filtro ("" = todos).
+    private string tipo = "";
+
+    // Como ordenar a coluna das estrelas (uma TemplateColumn não sabe ordenar sozinha).
+    private GridSort<Hotel> porEstrelas = GridSort<Hotel>.ByDescending(h => h.Estrelas);
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+        MontaConsulta();
+    }
+
+    // Monta a consulta. Ainda não vai à base de dados: quem a executa é a QuickGrid.
+    private void MontaConsulta()
+    {
+        // Include: junta a morada de cada hotel (JOIN no SQL), para a coluna Localização.
+        IQueryable<Hotel> consulta = context.Hoteis.Include(h => h.morada);
+
+        if (!string.IsNullOrEmpty(tipo))
+        {
+            consulta = consulta.Where(h => h.Tipo == tipo);
+        }
+
+        hoteis = consulta.OrderBy(h => h.Nome);
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,93 @@
+﻿@page "/alojamentos/listagens"
+@* Do framework: o [Authorize] e o EF Core *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Nosso: as entidades (já estão no _Imports.razor) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+
+<PageTitle>Só listagem</PageTitle>
+
+<h1>Alojamentos só para listagem</h1>
+
+<p class="text-muted">
+    Alojamentos que os clientes podem ver, mas não reservar (em obras, em breve, só para mostrar).
+    Para os pôr à reserva é preciso terem unidades.
+</p>
+
+<Aviso Erro="@erro" />
+
+@if (alojamentos.Count == 0)
+{
+    <p><em>Não há alojamentos só para listagem.</em></p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr><th></th><th>Nome</th><th>Hotel</th><th>Unidades</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var a in alojamentos)
+            {
+                <tr>
+                    <td>
+                        <img src="@Imagens.Src(a.Imagem, a.UrlImagem)" class="img-thumbnail" style="width:80px" alt="@a.Nome" />
+                    </td>
+                    <td>@a.Nome</td>
+                    <td>@a.hotel.Nome</td>
+                    <td>@a.Unidades</td>
+                    <td>@(a.Ativo ? "Visível" : "Escondido")</td>
+                    <td>
+                        <button class="btn btn-sm btn-success" @onclick="() => PoeAReserva(a)">Pôr à reserva</button>
+                        <a href="@($"alojamentos/update?id={a.Id}")" title="Editar">
+                            <img src="/img/editicon.png" style="height:30px" alt="Editar" />
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Alojamento> alojamentos = [];
+    private string? erro;
+
+    protected override async Task OnInitializedAsync() => await Carrega();
+
+    private async Task Carrega()
+    {
+        using var context = DbFactory.CreateDbContext();
+        alojamentos = await context.Alojamentos
+            .AsNoTracking()
+            .Include(a => a.hotel)
+            .Where(a => !a.ParaReserva)
+            .OrderBy(a => a.hotel.Nome).ThenBy(a => a.Nome)
+            .ToListAsync();
+    }
+
+    // Passa o alojamento de "só listagem" a "disponível para reserva".
+    private async Task PoeAReserva(Alojamento alojamento)
+    {
+        erro = null;
+        // Regra de negócio: ativo e reservável precisa de unidades (também é um CHECK na base de dados).
+        if (alojamento.Ativo && alojamento.Unidades <= 0)
+        {
+            erro = $"\"{alojamento.Nome}\" não tem unidades. Edite-o e defina as unidades primeiro.";
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+        await context.Alojamentos
+            .Where(a => a.Id == alojamento.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.ParaReserva, true));
+
+        await Carrega();
+    }
+}

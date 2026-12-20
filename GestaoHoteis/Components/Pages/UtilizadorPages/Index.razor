@@ -1,0 +1,177 @@
+﻿@page "/utilizadores"
+@* Do framework: o [Authorize] e o ClaimsPrincipal (System.Security.Claims) *@
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@* Quem pode abrir: Admin ou Funcionário. O que cada um pode fazer decide-o o serviço. *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IUtilizadoresService Utilizadores
+
+<PageTitle>Utilizadores</PageTitle>
+
+<h1>Gestão de Utilizadores</h1>
+
+<p class="text-muted">
+    Quem se regista fica <b>Pendente</b> e sem perfil, e não consegue entrar até ser ativado.
+    O Funcionário gere clientes; só o Administrador dá ou tira o perfil de Funcionário.
+</p>
+
+@if (resultado is not null)
+{
+    <div class="alert @(resultado.Sucesso ? "alert-success" : "alert-danger")">@resultado.Mensagem</div>
+}
+
+<div class="row g-2 mb-2">
+    <div class="col-md-3">
+        <select class="form-select" @bind="estado" @bind:after="Carrega">
+            <option value="">Todos os estados</option>
+            <option value="@EstadoUtilizador.Pendente">@EstadoUtilizador.Pendente</option>
+            <option value="@EstadoUtilizador.Activo">@EstadoUtilizador.Activo</option>
+            <option value="@EstadoUtilizador.Inactivo">@EstadoUtilizador.Inactivo</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" @bind="perfil" @bind:after="Carrega">
+            <option value="">Todos os perfis</option>
+            @foreach (var p in Perfis.Todos)
+            {
+                <option value="@p">@p</option>
+            }
+            <option value="(sem perfil)">(sem perfil)</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <input type="search" class="form-control" placeholder="Email ou nome..." @bind="pesquisa" @bind:after="Carrega" />
+    </div>
+</div>
+
+@* Tabela HTML normal: a lista vem já pronta do serviço (List, e não IQueryable),
+   por isso não se usa a QuickGrid. *@
+<table class="table align-middle">
+    <thead>
+        <tr><th>Email</th><th>Nome</th><th>Perfis</th><th>Estado</th><th>Registo</th><th>Reservas</th><th>Ações</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var u in lista)
+        {
+            var proprio = u.Id == meuId;
+            <tr>
+                <td>@u.Email @(proprio ? "(eu)" : "")</td>
+                <td>@u.Nome</td>
+                <td>
+                    @foreach (var p in u.Perfis)
+                    {
+                        <span class="badge bg-primary me-1">@p</span>
+                    }
+                </td>
+                <td>
+                    <span class="badge @(u.Estado == EstadoUtilizador.Activo ? "bg-success" : u.Estado == EstadoUtilizador.Pendente ? "bg-warning text-dark" : "bg-secondary")">@u.Estado</span>
+                </td>
+                <td>@u.DataRegisto.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                <td>@u.Reservas</td>
+                <td>
+                    @* Os botões só aparecem a quem os pode usar; o serviço volta a verificar tudo. *@
+                    @if (!proprio && !u.Perfis.Contains(Perfis.Admin))
+                    {
+                        @if (u.Estado != EstadoUtilizador.Activo)
+                        {
+                            <button class="btn btn-sm btn-outline-success me-1" @onclick="() => Estado(u, EstadoUtilizador.Activo)">Ativar</button>
+                        }
+                        @if (u.Estado == EstadoUtilizador.Activo)
+                        {
+                            <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => Estado(u, EstadoUtilizador.Inactivo)">Desativar</button>
+                            <button class="btn btn-sm btn-outline-warning me-1" @onclick="() => Estado(u, EstadoUtilizador.Pendente)">Pôr pendente</button>
+                        }
+                        @if (u.Perfis.Contains(Perfis.Cliente))
+                        {
+                            <button class="btn btn-sm btn-outline-dark me-1" @onclick="() => Perfil(u, Perfis.Cliente, false)">− Cliente</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-dark me-1" @onclick="() => Perfil(u, Perfis.Cliente, true)">+ Cliente</button>
+                        }
+                        @* AuthorizeView com Roles: estes dois botões só aparecem ao Administrador. *@
+                        <AuthorizeView Roles="@Perfis.Admin">
+                            @if (u.Perfis.Contains(Perfis.Funcionario))
+                            {
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Perfil(u, Perfis.Funcionario, false)">− Funcionário</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Perfil(u, Perfis.Funcionario, true)">+ Funcionário</button>
+                            }
+                        </AuthorizeView>
+                        @if (u.Reservas == 0)
+                        {
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => aApagar = u">Apagar</button>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@* Apagar pede confirmação (Components/Shared/Confirmacao.razor). *@
+<Confirmacao Visivel="aApagar is not null"
+             Titulo="Apagar utilizador?"
+             Texto="@($"A conta {aApagar?.Email} vai ser apagada de vez. Quer continuar?")"
+             TextoConfirmar="Apagar"
+             OnConfirmar="Apaga"
+             OnCancelar="() => aApagar = null" />
+
+@code {
+    private List<UtilizadorResumo> lista = [];
+    private string estado = "";
+    private string perfil = "";
+    private string pesquisa = "";
+    private ResultadoOperacao? resultado;
+    private UtilizadorResumo? aApagar;
+
+    // Quem está a usar a página (o ClaimsPrincipal da sessão) e o seu Id.
+    private ClaimsPrincipal eu = new();
+    private string? meuId;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? EstadoAutenticacao { get; set; }
+
+    // O ?estado=... do endereço (o painel da página inicial usa-o). Opcional.
+    [SupplyParameterFromQuery(Name = "estado")]
+    private string? EstadoDoEndereco { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (EstadoAutenticacao is not null)
+        {
+            eu = (await EstadoAutenticacao).User;
+            meuId = eu.FindFirstValue(ClaimTypes.NameIdentifier);
+        }
+        estado = EstadoDoEndereco ?? "";
+        await Carrega();
+    }
+
+    private async Task Carrega()
+    {
+        lista = await Utilizadores.ListarAsync(estado, perfil, pesquisa);
+    }
+
+    private async Task Estado(UtilizadorResumo u, string novoEstado)
+    {
+        resultado = await Utilizadores.MudarEstadoAsync(eu, u.Id, novoEstado);
+        await Carrega();
+    }
+
+    private async Task Perfil(UtilizadorResumo u, string nomePerfil, bool adicionar)
+    {
+        resultado = await Utilizadores.AlterarPerfilAsync(eu, u.Id, nomePerfil, adicionar);
+        await Carrega();
+    }
+
+    private async Task Apaga()
+    {
+        var alvo = aApagar!;
+        aApagar = null;
+        resultado = await Utilizadores.ApagarAsync(eu, alvo.Id);
+        await Carrega();
+    }
+}

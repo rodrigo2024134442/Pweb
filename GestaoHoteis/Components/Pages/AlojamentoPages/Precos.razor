@@ -1,0 +1,118 @@
+﻿@page "/alojamentos/precos"
+@* Do framework: o [Authorize], o EF Core e a validação das anotações (Validator) *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using System.ComponentModel.DataAnnotations
+@* Nosso: as entidades (já estão no _Imports.razor) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+
+<PageTitle>Preços e stocks</PageTitle>
+
+<h1>Gestão de Preços e Stocks</h1>
+
+@* Esta página não vem do scaffolding: é uma tabela HTML com caixas editáveis em cada linha. *@
+@if (mensagem is not null)
+{
+    <div class="alert @(mensagemOk ? "alert-success" : "alert-danger")">@mensagem</div>
+}
+
+<div class="row g-2 align-items-end mb-3">
+    <div class="col-md-4">
+        <label class="form-label" for="hotel">Hotel</label>
+        <select id="hotel" class="form-select" @bind="hotelId" @bind:after="Carrega">
+            <option value="0">Todos os hotéis</option>
+            @foreach (var h in hoteis)
+            {
+                <option value="@h.Id">@h.Nome</option>
+            }
+        </select>
+    </div>
+</div>
+
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th>Alojamento</th>
+            <th>Hotel</th>
+            <th style="width:150px">Preço por noite (€)</th>
+            <th style="width:100px">Unidades</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var a in alojamentos)
+        {
+            <tr>
+                <td>@a.Nome @(a.Ativo ? "" : "(inativo)")</td>
+                <td>@a.hotel.Nome</td>
+                @* @bind liga cada caixa à propriedade do objeto da linha. *@
+                <td><input type="number" class="form-control form-control-sm" step="0.01" @bind="a.Preco" /></td>
+                <td><input type="number" class="form-control form-control-sm" min="0" @bind="a.Unidades" /></td>
+                <td><button class="btn btn-sm btn-primary" @onclick="() => Grava(a)">Gravar</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Hotel> hoteis = [];
+    private List<Alojamento> alojamentos = [];
+    private int hotelId;
+
+    // Mensagem desta página (sucesso ou erro), sem passar pelo serviço de mensagens:
+    // a página não muda, por isso não é preciso guardá-la para a seguinte.
+    private string? mensagem;
+    private bool mensagemOk;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        hoteis = await context.Hoteis.OrderBy(h => h.Nome).ToListAsync();
+        await Carrega();
+    }
+
+    // Lê os alojamentos (do hotel escolhido, ou todos) para a tabela.
+    private async Task Carrega()
+    {
+        using var context = DbFactory.CreateDbContext();
+        alojamentos = await context.Alojamentos
+            .AsNoTracking()
+            .Include(a => a.hotel)
+            .Where(a => hotelId == 0 || a.HotelId == hotelId)
+            .OrderBy(a => a.hotel.Nome).ThenBy(a => a.Nome)
+            .ToListAsync();
+    }
+
+    // Grava o preço e as unidades de UMA linha.
+    private async Task Grava(Alojamento alojamento)
+    {
+        // As mesmas regras do formulário: [Range] de cada campo e o Validate da classe.
+        // Validator.TryValidateObject faz à mão o que o DataAnnotationsValidator faz num EditForm.
+        var erros = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(alojamento, new ValidationContext(alojamento), erros, validateAllProperties: true))
+        {
+            Mostra($"{alojamento.Nome}: {erros[0].ErrorMessage}", false);
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+        // Attach liga o objeto ao contexto sem alterações; depois marcam-se só as duas colunas.
+        // O UPDATE só leva estas duas colunas.
+        context.Attach(alojamento);
+        context.Entry(alojamento).Property(a => a.Preco).IsModified = true;
+        context.Entry(alojamento).Property(a => a.Unidades).IsModified = true;
+        await context.SaveChangesAsync();
+
+        Mostra($"{alojamento.Nome}: gravado. Preço {alojamento.Preco:N2} €, {alojamento.Unidades} unidade(s).", true);
+    }
+
+    private void Mostra(string texto, bool ok)
+    {
+        mensagem = texto;
+        mensagemOk = ok;
+    }
+}

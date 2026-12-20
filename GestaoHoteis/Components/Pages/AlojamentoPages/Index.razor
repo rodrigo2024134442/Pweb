@@ -1,0 +1,245 @@
+﻿@page "/alojamentos"
+@* Do framework: o [Authorize], o EF Core (IDbContextFactory, Include, ...) e a QuickGrid *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@* Nossos: as entidades e o contexto (já estão no _Imports.razor; o scaffolding repete-os) *@
+@using GestaoHoteis.Entities
+@using GestaoHoteis.Data
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* O Blazor chama o DisposeAsync quando se sai da página: liberta o contexto *@
+@implements IAsyncDisposable
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+
+<PageTitle>Alojamentos</PageTitle>
+
+<h1>Listagem de Alojamentos</h1>
+
+<Aviso Erro="@erro" />
+
+<p>
+    <a href="alojamentos/create" title="Novo alojamento">
+        <img src="/img/novo.png" style="height:50px" alt="Novo alojamento" />
+    </a>
+</p>
+
+@* Filtros. Cada caixa, ao mudar, volta a montar a consulta (@bind:after). *@
+<div class="row g-2 mb-2">
+    <div class="col-md-3">
+        <select class="form-select" @bind="hotelId" @bind:after="AplicaFiltros">
+            <option value="0">Todos os hotéis</option>
+            @foreach (var h in hoteisLista)
+            {
+                <option value="@h.Id">@h.Nome</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" @bind="categoriaId" @bind:after="AplicaFiltros">
+            <option value="0">Todas as categorias</option>
+            @foreach (var c in categoriasLista)
+            {
+                <option value="@c.Id">@c.Nome</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" @bind="estado" @bind:after="AplicaFiltros">
+            <option value="">Ativos e inativos</option>
+            <option value="ativos">Só ativos</option>
+            <option value="inativos">Só inativos</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select class="form-select" @bind="reserva" @bind:after="AplicaFiltros">
+            <option value="">Reserváveis e listagem</option>
+            <option value="sim">Só reserváveis</option>
+            <option value="nao">Só listagem</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        @* Pesquisa pelo nome: escreve-se e carrega-se em Enter (ou sai-se da caixa). *@
+        <input type="search" class="form-control" placeholder="Pesquisar pelo nome..."
+               @bind="pesquisa" @bind:after="AplicaFiltros" />
+    </div>
+</div>
+
+@* Items: a consulta. Pagination: a QuickGrid só pede à base de dados a página que mostra. *@
+<QuickGrid Class="table align-middle" Items="alojamentos" Pagination="paginacao">
+    <TemplateColumn Context="alojamento">
+        <img src="@Imagens.Src(alojamento.Imagem, alojamento.UrlImagem)" class="img-thumbnail"
+             style="width:90px" alt="@alojamento.Nome" />
+    </TemplateColumn>
+    <PropertyColumn Property="a => a.Nome" Title="Nome" Sortable="true" />
+    @* a.hotel e a.categoria são navegações: só vêm preenchidas por causa do Include (ver @code). *@
+    <PropertyColumn Property="a => a.hotel.Nome" Title="Hotel" Sortable="true" />
+    <PropertyColumn Property="a => a.categoria.Nome" Title="Categoria" Sortable="true" />
+    <PropertyColumn Property="a => a.Preco" Title="Preço/noite (€)" Format="N2" Sortable="true" />
+    <PropertyColumn Property="a => a.Unidades" Title="Unidades" Sortable="true" />
+    <TemplateColumn Context="alojamento" Title="Estado">
+        @if (alojamento.Ativo)
+        {
+            <span class="badge bg-success">Ativo</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">Inativo</span>
+        }
+        @if (!alojamento.ParaReserva)
+        {
+            <span class="badge bg-info text-dark">Só listagem</span>
+        }
+    </TemplateColumn>
+
+    <TemplateColumn Context="alojamento">
+        @* Ativar/desativar sem abrir o formulário: muda só a coluna Ativo. *@
+        <button type="button" class="btn btn-sm @(alojamento.Ativo ? "btn-outline-secondary" : "btn-outline-success")"
+                @onclick="() => AlternaAtivo(alojamento)">
+            @(alojamento.Ativo ? "Desativar" : "Ativar")
+        </button>
+        <a href="@($"alojamentos/update?id={alojamento.Id}")" title="Editar">
+            <img src="/img/editicon.png" style="height:30px" alt="Editar" />
+        </a>
+        <a href="@($"alojamentos/read?id={alojamento.Id}")" title="Detalhes">
+            <img src="/img/detailsicon.png" style="height:30px" alt="Detalhes" />
+        </a>
+        <a href="@($"alojamentos/delete?id={alojamento.Id}")" title="Apagar">
+            <img src="/img/deleteicon.png" style="height:30px" alt="Apagar" />
+        </a>
+    </TemplateColumn>
+</QuickGrid>
+
+<div class="d-flex align-items-center gap-2 mb-2">
+    Alojamentos por página:
+    <select @bind="paginacao.ItemsPerPage" @bind:after="VoltaAoInicio">
+        <option>5</option>
+        <option>10</option>
+        <option>20</option>
+    </select>
+</div>
+<Paginator State="paginacao" />
+
+@code {
+    // Um contexto para toda a vida da página: a QuickGrid usa-o sempre que consulta.
+    private ApplicationDbContext context = default!;
+
+    // A consulta que a QuickGrid executa. Muda quando se filtra.
+    private IQueryable<Alojamento> alojamentos = default!;
+
+    // As listas das caixas de filtro.
+    private List<Hotel> hoteisLista = [];
+    private List<Categoria> categoriasLista = [];
+
+    // O ?hotel=... do endereço (vem da página de detalhes do hotel). Opcional.
+    [SupplyParameterFromQuery(Name = "hotel")]
+    private int? HotelDoEndereco { get; set; }
+
+    // Os valores escolhidos nos filtros (0 ou "" = sem filtro).
+    private int hotelId;
+    private int categoriaId;
+    private string estado = "";
+    private string reserva = "";
+    private string pesquisa = "";
+
+    private string? erro;
+
+    // O estado da paginação: quantos por página e em que página estamos.
+    private PaginationState paginacao = new() { ItemsPerPage = 10 };
+
+    protected override async Task OnInitializedAsync()
+    {
+        context = DbFactory.CreateDbContext();
+        hoteisLista = await context.Hoteis.OrderBy(h => h.Nome).ToListAsync();
+        categoriasLista = await context.Categorias.OrderBy(c => c.Ordem).ToListAsync();
+        hotelId = HotelDoEndereco ?? 0;
+        MontaConsulta();
+    }
+
+    // Monta a consulta. Ainda não vai à base de dados: quem a executa é a QuickGrid,
+    // já com a ordenação (ORDER BY) e a página pedidas (OFFSET/FETCH).
+    private void MontaConsulta()
+    {
+        // Include: junta o hotel e a categoria de cada alojamento (JOIN no SQL).
+        // AsNoTracking: só para mostrar; o contexto não guarda cópias dos objetos,
+        // por isso cada consulta traz os valores atuais da base de dados.
+        IQueryable<Alojamento> consulta = context.Alojamentos
+            .AsNoTracking()
+            .Include(a => a.hotel)
+            .Include(a => a.categoria);
+
+        // Cada filtro só acrescenta um Where se tiver valor: o SQL final tem só os que contam.
+        if (hotelId > 0)
+        {
+            consulta = consulta.Where(a => a.HotelId == hotelId);
+        }
+        if (categoriaId > 0)
+        {
+            consulta = consulta.Where(a => a.CategoriaId == categoriaId);
+        }
+        if (estado == "ativos")
+        {
+            consulta = consulta.Where(a => a.Ativo);
+        }
+        else if (estado == "inativos")
+        {
+            consulta = consulta.Where(a => !a.Ativo);
+        }
+        if (reserva == "sim")
+        {
+            consulta = consulta.Where(a => a.ParaReserva);
+        }
+        else if (reserva == "nao")
+        {
+            consulta = consulta.Where(a => !a.ParaReserva);
+        }
+        if (!string.IsNullOrWhiteSpace(pesquisa))
+        {
+            // Contains passa a LIKE '%texto%' no SQL.
+            consulta = consulta.Where(a => a.Nome!.Contains(pesquisa));
+        }
+
+        alojamentos = consulta.OrderBy(a => a.hotel.Nome).ThenBy(a => a.Nome);
+    }
+
+    // A ordem conta. Primeiro volta-se à página 1 e espera-se que a grelha acabe essa
+    // consulta; só depois se troca a consulta (o que faz a grelha consultar outra vez).
+    // Pela ordem inversa, as duas consultas corriam ao mesmo tempo no mesmo contexto,
+    // e o EF Core recusa: "A second operation was started on this context instance".
+    private async Task AplicaFiltros()
+    {
+        await VoltaAoInicio();
+        MontaConsulta();
+    }
+
+    // Volta à primeira página (a página atual pode deixar de existir).
+    private Task VoltaAoInicio() => paginacao.SetCurrentPageIndexAsync(0);
+
+    // Ativa ou desativa um alojamento, sem passar pelo formulário.
+    // ExecuteUpdateAsync faz um UPDATE direto na base de dados, só à coluna Ativo.
+    private async Task AlternaAtivo(Alojamento alojamento)
+    {
+        erro = null;
+        var novoValor = !alojamento.Ativo;
+
+        // A mesma regra do Validate da classe: ativo e reservável precisa de unidades.
+        if (novoValor && alojamento.ParaReserva && alojamento.Unidades <= 0)
+        {
+            erro = $"\"{alojamento.Nome}\" não tem unidades: defina as unidades antes de o ativar.";
+            return;
+        }
+
+        using var ctx = DbFactory.CreateDbContext();
+        await ctx.Alojamentos
+            .Where(a => a.Id == alojamento.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.Ativo, novoValor));
+
+        // Atualiza o objeto mostrado na linha; o Blazor redesenha a tabela.
+        alojamento.Ativo = novoValor;
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

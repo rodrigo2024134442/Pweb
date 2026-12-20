@@ -1,0 +1,179 @@
+﻿@page "/alojamentos/create"
+@* Do framework: o [Authorize] e o EF Core (IDbContextFactory, Include, ...) *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Nosso: as entidades (já estão no _Imports.razor; o scaffolding repete-as) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+@inject IMensagensService Mensagens
+
+<PageTitle>Novo alojamento</PageTitle>
+
+<h1>Criar registo</h1>
+
+<Aviso Erro="@erro" />
+
+<h4>Alojamento</h4>
+<hr />
+<EditForm method="post" Model="Alojamento" OnValidSubmit="AddAlojamento" FormName="create" Enhance>
+    <DataAnnotationsValidator />
+    <ValidationSummary class="text-danger" role="alert" />
+    <div class="row">
+        @* Coluna da esquerda: o que é o alojamento. *@
+        <div class="col-md-5">
+            <div class="mb-3">
+                <img src="@Imagens.Src(Alojamento.Imagem, Alojamento.UrlImagem)" class="img-thumbnail"
+                     style="width:150px" alt="Imagem do alojamento" />
+            </div>
+            <div class="mb-3">
+                <label for="imagem" class="form-label">Imagem:</label>
+                <InputFile id="imagem" OnChange="CarregaImagem" accept=".png,.jpg,.jpeg" class="form-control" />
+                <div class="text-danger">@erroImagem</div>
+            </div>
+
+            @* Chaves estrangeiras: escolhe-se pelo nome. Cada <option> tem como value o Id.
+               value="0": nenhum hotel/categoria tem Id 0, por isso AddAlojamento recusa gravar. *@
+            <div class="mb-3">
+                <label for="hotel" class="form-label">Hotel:</label>
+                <InputSelect id="hotel" @bind-Value="Alojamento.HotelId" class="form-select">
+                    <option value="0">-- escolha o hotel --</option>
+                    @foreach (var h in hoteis)
+                    {
+                        <option value="@h.Id">@h.Nome</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="mb-3">
+                <label for="categoria" class="form-label">Categoria:</label>
+                <InputSelect id="categoria" @bind-Value="Alojamento.CategoriaId" class="form-select">
+                    <option value="0">-- escolha a categoria --</option>
+                    @foreach (var c in categorias)
+                    {
+                        <option value="@c.Id">@c.Nome</option>
+                    }
+                </InputSelect>
+            </div>
+
+            <div class="mb-3">
+                <label for="nome" class="form-label">Nome:</label>
+                <InputText id="nome" @bind-Value="Alojamento.Nome" class="form-control" />
+                <ValidationMessage For="() => Alojamento.Nome" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="descricao" class="form-label">Descrição:</label>
+                <InputTextArea id="descricao" @bind-Value="Alojamento.Descricao" class="form-control" rows="3" />
+                <ValidationMessage For="() => Alojamento.Descricao" class="text-danger" />
+            </div>
+        </div>
+
+        @* Coluna da direita: preço, stock e estado. *@
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label for="preco" class="form-label">Preço por noite (€):</label>
+                <InputNumber id="preco" @bind-Value="Alojamento.Preco" class="form-control" />
+                <ValidationMessage For="() => Alojamento.Preco" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="capacidade" class="form-label">Capacidade (hóspedes por unidade):</label>
+                <InputNumber id="capacidade" @bind-Value="Alojamento.Capacidade" class="form-control" />
+                <ValidationMessage For="() => Alojamento.Capacidade" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label for="unidades" class="form-label">Unidades (stock):</label>
+                <InputNumber id="unidades" @bind-Value="Alojamento.Unidades" class="form-control" />
+                <ValidationMessage For="() => Alojamento.Unidades" class="text-danger" />
+            </div>
+            <div class="mb-3 form-check">
+                <InputCheckbox id="parareserva" @bind-Value="Alojamento.ParaReserva" class="form-check-input" />
+                <label for="parareserva" class="form-check-label">Disponível para reserva (senão, só listagem)</label>
+            </div>
+            <div class="mb-3 form-check">
+                <InputCheckbox id="ativo" @bind-Value="Alojamento.Ativo" class="form-check-input" />
+                <label for="ativo" class="form-check-label">Ativo (visível aos clientes)</label>
+                @* O erro do método Validate da classe (ativo e reservável sem unidades). *@
+                <ValidationMessage For="() => Alojamento.Ativo" class="text-danger" />
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" title="Gravar">
+        <img src="/img/saveicon.png" style="height:30px" alt="Gravar" />
+    </button>
+    <a href="/alojamentos" class="btn btn-outline-secondary" title="Voltar à listagem">
+        <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+    </a>
+</EditForm>
+
+@code {
+    private string? erro;
+
+    [SupplyParameterFromForm]
+    private Alojamento Alojamento { get; set; } = new();
+
+    // As listas das caixas de escolha.
+    private List<Hotel> hoteis = [];
+    private List<Categoria> categorias = [];
+
+    private string? erroImagem;
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        hoteis = await context.Hoteis.OrderBy(h => h.Nome).ToListAsync();
+        categorias = await context.Categorias.OrderBy(c => c.Ordem).ToListAsync();
+    }
+
+    private async Task CarregaImagem(InputFileChangeEventArgs e)
+    {
+        erroImagem = Imagens.Valida(e.File.Name, e.File.Size);
+        if (erroImagem is not null)
+        {
+            return;
+        }
+
+        await using var conteudo = e.File.OpenReadStream(Imagens.TamanhoMaximo);
+        Alojamento.Imagem = await Imagens.LerBytesAsync(conteudo);
+        Alojamento.UrlImagem = e.File.Name;
+    }
+
+    // Create: Add + SaveChangesAsync. Depois do INSERT, o EF Core lê da base de dados
+    // o Id que o SQL Server atribuiu.
+    private async Task AddAlojamento()
+    {
+        erro = null;
+        if (Alojamento.HotelId == 0 || Alojamento.CategoriaId == 0)
+        {
+            erro = "Escolha o hotel e a categoria do alojamento.";
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+
+        // O nome é único dentro do hotel (índice HotelId + Nome).
+        if (await context.Alojamentos.AnyAsync(x => x.HotelId == Alojamento.HotelId && x.Nome == Alojamento.Nome))
+        {
+            erro = $"Este hotel já tem um alojamento com o nome \"{Alojamento.Nome}\".";
+            return;
+        }
+
+        context.Alojamentos.Add(Alojamento);
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            erro = "Não foi possível gravar: a base de dados recusou os dados.";
+            return;
+        }
+
+        Mensagens.Sucesso("Alojamento criado.");
+        NavigationManager.NavigateTo("/alojamentos");
+    }
+}

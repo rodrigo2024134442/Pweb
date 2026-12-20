@@ -9,7 +9,6 @@
 
 @inject UserManager<ApplicationUser> UserManager
 @inject IUserStore<ApplicationUser> UserStore
-@inject SignInManager<ApplicationUser> SignInManager
 @inject IEmailSender<ApplicationUser> EmailSender
 @inject ILogger<Register> Logger
 @inject NavigationManager NavigationManager
@@ -57,6 +56,10 @@
 @code {
     private IEnumerable<IdentityError>? identityErrors;
 
+    // Acrescentado: para enviar a mensagem à página de login (num cookie de curta duração).
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
     [SupplyParameterFromForm]
     private InputModel Input { get; set; } = new();
 
@@ -98,8 +101,9 @@
                 new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
         }
 
-        await SignInManager.SignInAsync(user, isPersistent: false);
-        RedirectManager.RedirectTo(ReturnUrl);
+        // Alterado: o template iniciava aqui a sessão, e uma conta Pendente entrava sem ser aprovada.
+        RedirectManager.RedirectToWithStatus("Account/Login",
+            "Conta criada. Só pode entrar depois de um funcionário a aprovar.", HttpContext);
     }
 
     private ApplicationUser CreateUser()

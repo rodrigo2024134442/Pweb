@@ -12,6 +12,17 @@ namespace GestaoHoteis.Services;
 // fica disponível em todos os métodos, e é o contentor de injeção de dependências que o entrega.
 public class ReservasService(IDbContextFactory<ApplicationDbContext> dbFactory) : IReservasService
 {
+    // Uma decisão de cada vez por hotel. Confirmar é "ver se há unidades livres" e depois "gravar":
+    // se dois funcionários confirmassem ao mesmo tempo duas reservas para o último quarto, ambos
+    // viam uma unidade livre e o hotel vendia quartos a mais. Este UPDATE não muda nada (o nome fica
+    // igual), mas a base de dados tranca a linha do hotel até a transação acabar: o segundo
+    // espera aqui, e quando avança já lê a decisão do primeiro.
+    // Tem de ser chamado dentro de uma transação e ANTES de ler a reserva.
+    internal static Task BloqueiaHotelAsync(ApplicationDbContext context, int reservaId) =>
+        context.Hoteis
+            .Where(h => context.Reservas.Any(r => r.Id == reservaId && r.HotelId == h.Id))
+            .ExecuteUpdateAsync(s => s.SetProperty(h => h.Nome, h => h.Nome));
+
     public async Task<int> UnidadesLivresAsync(int alojamentoId, DateOnly entrada, DateOnly saida, int? ignorarReservaId = null)
     {
         using var context = dbFactory.CreateDbContext();
@@ -45,6 +56,10 @@ public class ReservasService(IDbContextFactory<ApplicationDbContext> dbFactory) 
     public async Task<ResultadoOperacao> ConfirmarAsync(int reservaId)
     {
         using var context = dbFactory.CreateDbContext();
+        // Se sair sem CommitAsync (um return a meio ou uma exceção), nada fica gravado.
+        await using var transacao = await context.Database.BeginTransactionAsync();
+        await BloqueiaHotelAsync(context, reservaId);
+
         var reserva = await context.Reservas
             .Include(r => r.Itens).ThenInclude(i => i.alojamento)
             .FirstOrDefaultAsync(r => r.Id == reservaId);
@@ -80,6 +95,7 @@ public class ReservasService(IDbContextFactory<ApplicationDbContext> dbFactory) 
         reserva.Estado = EstadoReserva.Confirmada;
         reserva.MotivoRejeicao = null;
         await context.SaveChangesAsync();
+        await transacao.CommitAsync();
         return new ResultadoOperacao(true, "Reserva confirmada.");
     }
 
@@ -97,6 +113,9 @@ public class ReservasService(IDbContextFactory<ApplicationDbContext> dbFactory) 
         }
 
         using var context = dbFactory.CreateDbContext();
+        await using var transacao = await context.Database.BeginTransactionAsync();
+        await BloqueiaHotelAsync(context, reservaId);
+
         var reserva = await context.Reservas
             .Include(r => r.pagamento)
             .FirstOrDefaultAsync(r => r.Id == reservaId);
@@ -115,12 +134,17 @@ public class ReservasService(IDbContextFactory<ApplicationDbContext> dbFactory) 
         reserva.MotivoRejeicao = motivo;
         EncerraPagamento(reserva);
         await context.SaveChangesAsync();
+        await transacao.CommitAsync();
         return new ResultadoOperacao(true, "Reserva rejeitada.");
     }
 
     public async Task<ResultadoOperacao> CancelarAsync(int reservaId)
     {
         using var context = dbFactory.CreateDbContext();
+        // Se sair sem CommitAsync (um return a meio ou uma exceção), nada fica gravado.
+        await using var transacao = await context.Database.BeginTransactionAsync();
+        await BloqueiaHotelAsync(context, reservaId);
+
         var reserva = await context.Reservas
             .Include(r => r.pagamento)
             .FirstOrDefaultAsync(r => r.Id == reservaId);
@@ -140,6 +164,7 @@ public class ReservasService(IDbContextFactory<ApplicationDbContext> dbFactory) 
         reserva.Estado = EstadoReserva.Cancelada;
         EncerraPagamento(reserva);
         await context.SaveChangesAsync();
+        await transacao.CommitAsync();
         return new ResultadoOperacao(true, "Reserva cancelada. As unidades ficaram livres.");
     }
 

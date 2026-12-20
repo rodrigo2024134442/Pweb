@@ -1,0 +1,161 @@
+﻿@page "/reservas"
+@* Do framework: o [Authorize], o EF Core (IDbContextFactory, Include, ...) e a QuickGrid *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@* Nossos: as entidades e o contexto (já estão no _Imports.razor) *@
+@using GestaoHoteis.Entities
+@using GestaoHoteis.Data
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* O Blazor chama o DisposeAsync quando se sai da página: liberta o contexto *@
+@implements IAsyncDisposable
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+
+<PageTitle>Reservas</PageTitle>
+
+<h1>Gestão de Reservas</h1>
+
+<p class="text-muted">
+    As reservas são feitas pelos clientes na aplicação de frontend. Aqui confirmam-se, rejeitam-se,
+    cancelam-se e envia-se o documento de reserva.
+</p>
+
+<Aviso />
+
+<div class="row g-2 mb-2">
+    <div class="col-md-2">
+        <select class="form-select" @bind="estado" @bind:after="AplicaFiltros">
+            <option value="">Todos os estados</option>
+            @foreach (var e in EstadoReserva.Todos)
+            {
+                <option value="@e">@e</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" @bind="hotelId" @bind:after="AplicaFiltros">
+            <option value="0">Todos os hotéis</option>
+            @foreach (var h in hoteisLista)
+            {
+                <option value="@h.Id">@h.Nome</option>
+            }
+        </select>
+    </div>
+    @* Intervalo de datas de entrada. InputDate não precisa de EditForm se usarmos <input type="date">. *@
+    <div class="col-md-2">
+        <input type="date" class="form-control" title="Entrada a partir de" @bind="desde" @bind:after="AplicaFiltros" />
+    </div>
+    <div class="col-md-2">
+        <input type="date" class="form-control" title="Entrada até" @bind="ate" @bind:after="AplicaFiltros" />
+    </div>
+    <div class="col-md-3">
+        <input type="search" class="form-control" placeholder="Email ou nome do cliente..."
+               @bind="pesquisa" @bind:after="AplicaFiltros" />
+    </div>
+</div>
+
+<QuickGrid Class="table align-middle" Items="reservas" Pagination="paginacao">
+    <PropertyColumn Property="r => r.Id" Title="N.º" Sortable="true" />
+    <PropertyColumn Property="r => r.DataReserva" Title="Feita em" Format="dd/MM/yyyy" Sortable="true" />
+    <PropertyColumn Property="r => r.cliente.Email" Title="Cliente" Sortable="true" />
+    <PropertyColumn Property="r => r.hotel.Nome" Title="Hotel" Sortable="true" />
+    <PropertyColumn Property="r => r.DataEntrada" Title="Entrada" Format="dd/MM/yyyy" Sortable="true" />
+    <PropertyColumn Property="r => r.DataSaida" Title="Saída" Format="dd/MM/yyyy" Sortable="true" />
+    <PropertyColumn Property="r => r.Total" Title="Total (€)" Format="N2" Sortable="true" />
+    <TemplateColumn Context="reserva" Title="Estado" SortBy="@porEstado">
+        <span class="badge @CorEstado(reserva.Estado)">@reserva.Estado</span>
+        @if (reserva.DocumentoEnviadoEm is not null)
+        {
+            <span class="badge bg-light text-dark border" title="Documento enviado">doc.</span>
+        }
+    </TemplateColumn>
+    <TemplateColumn Context="reserva">
+        <a href="@($"reservas/details?id={reserva.Id}")" title="Ver e decidir">
+            <img src="/img/detailsicon.png" style="height:30px" alt="Detalhes" />
+        </a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="paginacao" />
+
+@code {
+    private ApplicationDbContext context = default!;
+    private IQueryable<Reserva> reservas = default!;
+    private List<Hotel> hoteisLista = [];
+
+    // O ?estado=... do endereço (o painel da página inicial usa-o). Opcional.
+    [SupplyParameterFromQuery(Name = "estado")]
+    private string? EstadoDoEndereco { get; set; }
+
+    private string estado = "";
+    private int hotelId;
+    private DateOnly? desde;
+    private DateOnly? ate;
+    private string pesquisa = "";
+
+    private PaginationState paginacao = new() { ItemsPerPage = 10 };
+    private GridSort<Reserva> porEstado = GridSort<Reserva>.ByAscending(r => r.Estado);
+
+    protected override async Task OnInitializedAsync()
+    {
+        context = DbFactory.CreateDbContext();
+        hoteisLista = await context.Hoteis.OrderBy(h => h.Nome).ToListAsync();
+        estado = EstadoDoEndereco ?? "";
+        MontaConsulta();
+    }
+
+    private void MontaConsulta()
+    {
+        IQueryable<Reserva> consulta = context.Reservas
+            .AsNoTracking()
+            .Include(r => r.cliente)
+            .Include(r => r.hotel);
+
+        if (!string.IsNullOrEmpty(estado))
+        {
+            consulta = consulta.Where(r => r.Estado == estado);
+        }
+        if (hotelId > 0)
+        {
+            consulta = consulta.Where(r => r.HotelId == hotelId);
+        }
+        if (desde is not null)
+        {
+            consulta = consulta.Where(r => r.DataEntrada >= desde);
+        }
+        if (ate is not null)
+        {
+            consulta = consulta.Where(r => r.DataEntrada <= ate);
+        }
+        if (!string.IsNullOrWhiteSpace(pesquisa))
+        {
+            consulta = consulta.Where(r => r.cliente.Email!.Contains(pesquisa)
+                                        || r.cliente.Nome!.Contains(pesquisa)
+                                        || r.cliente.Apelido!.Contains(pesquisa));
+        }
+
+        // As mais recentes primeiro.
+        reservas = consulta.OrderByDescending(r => r.DataReserva);
+    }
+
+    // Primeiro volta à página 1 (e espera pela consulta), só depois troca a consulta:
+    // assim nunca há duas consultas ao mesmo tempo no mesmo contexto.
+    private async Task AplicaFiltros()
+    {
+        await paginacao.SetCurrentPageIndexAsync(0);
+        MontaConsulta();
+    }
+
+    // A cor do distintivo de cada estado (classes do Bootstrap).
+    private static string CorEstado(string estado) => estado switch
+    {
+        EstadoReserva.Pendente => "bg-warning text-dark",
+        EstadoReserva.Confirmada => "bg-success",
+        EstadoReserva.Rejeitada => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

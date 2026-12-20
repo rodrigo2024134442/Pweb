@@ -1,0 +1,187 @@
+﻿@page "/hoteis/update"
+@* Do framework: o [Authorize] e o EF Core (IDbContextFactory, Include, ...) *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@* Nosso: as entidades (já estão no _Imports.razor; o scaffolding repete-as) *@
+@using GestaoHoteis.Entities
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IImagensService Imagens
+@inject IMensagensService Mensagens
+
+<PageTitle>Editar hotel</PageTitle>
+
+<h1>Editar registo</h1>
+
+<Aviso Erro="@erro" />
+
+<h4>Hotel</h4>
+<hr />
+@if (Hotel is null)
+{
+    <p><em>A carregar...</em></p>
+}
+else
+{
+    <EditForm method="post" Model="Hotel" OnValidSubmit="UpdateHotel" FormName="edit" Enhance>
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" role="alert" />
+        <input type="hidden" name="Hotel.Id" value="@Hotel.Id" />
+        <div class="row">
+            <div class="col-md-5">
+                <div class="mb-3">
+                    <img src="@Imagens.Src(Hotel.Imagem, Hotel.UrlImagem)" class="img-thumbnail"
+                         style="width:150px" title="@Hotel.UrlImagem" alt="Imagem do hotel" />
+                </div>
+                <div class="mb-3">
+                    <label for="imagem" class="form-label">Nova imagem:</label>
+                    <InputFile id="imagem" OnChange="CarregaImagem" accept=".png,.jpg,.jpeg" class="form-control" />
+                    <div class="text-danger">@erroImagem</div>
+                </div>
+                <div class="mb-3">
+                    <label for="nome" class="form-label">Nome:</label>
+                    <InputText id="nome" @bind-Value="Hotel.Nome" class="form-control" />
+                    <ValidationMessage For="() => Hotel.Nome" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="tipo" class="form-label">Tipo:</label>
+                    <InputSelect id="tipo" @bind-Value="Hotel.Tipo" class="form-select">
+                        @foreach (var t in TipoEstabelecimento.Todos)
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="mb-3">
+                    <label for="estrelas" class="form-label">Estrelas:</label>
+                    <InputSelect id="estrelas" @bind-Value="Hotel.Estrelas" class="form-select">
+                        @for (var e = 1; e <= 5; e++)
+                        {
+                            <option value="@e">@e @(new string('★', e))</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="mb-3">
+                    <label for="descricao" class="form-label">Descrição:</label>
+                    <InputTextArea id="descricao" @bind-Value="Hotel.Descricao" class="form-control" rows="3" />
+                    <ValidationMessage For="() => Hotel.Descricao" class="text-danger" />
+                </div>
+                <div class="mb-3 form-check">
+                    <InputCheckbox id="ativo" @bind-Value="Hotel.Ativo" class="form-check-input" />
+                    <label for="ativo" class="form-check-label">Ativo (visível aos clientes)</label>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <h5>Morada</h5>
+                <div class="mb-3">
+                    <label for="rua" class="form-label">Rua:</label>
+                    <InputText id="rua" @bind-Value="Hotel.morada.Rua" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label for="localidade" class="form-label">Localidade:</label>
+                    <InputText id="localidade" @bind-Value="Hotel.morada.Localidade" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label for="cidade" class="form-label">Cidade (localização):</label>
+                    <InputText id="cidade" @bind-Value="Hotel.morada.Cidade" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label for="codigopostal" class="form-label">Código postal:</label>
+                    <InputText id="codigopostal" @bind-Value="Hotel.morada.CodigoPostal" class="form-control" placeholder="1234-567" />
+                </div>
+                <div class="mb-3">
+                    <label for="pais" class="form-label">País:</label>
+                    <InputText id="pais" @bind-Value="Hotel.morada.Pais" class="form-control" />
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" title="Gravar">
+            <img src="/img/saveicon.png" style="height:30px" alt="Gravar" />
+        </button>
+        <a href="/hoteis" class="btn btn-outline-secondary" title="Voltar à listagem">
+            <img src="/img/backicon.png" style="height:30px" alt="Voltar" />
+        </a>
+    </EditForm>
+}
+
+@code {
+    private string? erro;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Hotel? Hotel { get; set; }
+
+    private string? erroImagem;
+
+    // Read: o hotel com a sua morada (Include), para preencher as duas colunas do formulário.
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Hotel ??= await context.Hoteis.Include(h => h.morada).FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Hotel is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task CarregaImagem(InputFileChangeEventArgs e)
+    {
+        erroImagem = Imagens.Valida(e.File.Name, e.File.Size);
+        if (erroImagem is not null || Hotel is null)
+        {
+            return;
+        }
+
+        await using var conteudo = e.File.OpenReadStream(Imagens.TamanhoMaximo);
+        Hotel.Imagem = await Imagens.LerBytesAsync(conteudo);
+        Hotel.UrlImagem = e.File.Name;
+    }
+
+    // Update: aqui usa-se context.Update, e não Attach + Modified como nas outras páginas.
+    // Attach + Modified só marca o objeto principal; a morada, que também pode ter mudado,
+    // ficava por gravar. Update marca o hotel E a morada como alterados: dois UPDATE.
+    private async Task UpdateHotel()
+    {
+        erro = Hotel!.ValidaMorada();
+        if (erro is not null)
+        {
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+
+        if (await context.Hoteis.AnyAsync(x => x.Nome == Hotel.Nome && x.Id != Hotel.Id))
+        {
+            erro = $"Já existe um hotel com o nome \"{Hotel.Nome}\".";
+            return;
+        }
+
+        context.Update(Hotel);
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+        catch (DbUpdateException)
+        {
+            erro = "Não foi possível gravar: a base de dados recusou os dados.";
+            return;
+        }
+
+        Mensagens.Sucesso("Hotel alterado.");
+        NavigationManager.NavigateTo("/hoteis");
+    }
+}

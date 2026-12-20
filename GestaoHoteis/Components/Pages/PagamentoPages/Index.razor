@@ -1,0 +1,138 @@
+﻿@page "/pagamentos"
+@* Do framework: o [Authorize], o EF Core (IDbContextFactory, Include, ...) e a QuickGrid *@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@* Nossos: as entidades e o contexto (já estão no _Imports.razor) *@
+@using GestaoHoteis.Entities
+@using GestaoHoteis.Data
+@* Quem pode abrir: Admin ou Funcionário *@
+@attribute [Authorize(Roles = Perfis.Gestao)]
+@* O Blazor chama o DisposeAsync quando se sai da página: liberta o contexto *@
+@implements IAsyncDisposable
+@* Serviços do framework, pedidos ao contentor de injeção de dependências *@
+@inject IDbContextFactory<GestaoHoteis.Data.ApplicationDbContext> DbFactory
+@* Serviços nossos, pedidos pela interface (pasta Interfaces) *@
+@inject IPagamentosService Pagamentos
+
+<PageTitle>Pagamentos</PageTitle>
+
+<h1>Gestão de Pagamentos (simulados)</h1>
+
+<p class="text-muted">
+    Não há bancos nem cartões a sério: "simular" muda só o estado do pagamento.
+</p>
+
+@if (resultado is not null)
+{
+    <div class="alert @(resultado.Sucesso ? "alert-success" : "alert-danger")">@resultado.Mensagem</div>
+}
+
+<div class="row g-2 mb-2">
+    <div class="col-md-3">
+        <select class="form-select" @bind="estado" @bind:after="AplicaFiltros">
+            <option value="">Todos os estados</option>
+            @foreach (var e in EstadoPagamento.Todos)
+            {
+                <option value="@e">@e</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" @bind="metodo" @bind:after="AplicaFiltros">
+            <option value="">Todos os métodos</option>
+            @foreach (var m in MetodoPagamento.Todos)
+            {
+                <option value="@m">@m</option>
+            }
+        </select>
+    </div>
+</div>
+
+@* @ref: a página guarda uma referência à grelha, para lhe pedir que volte a ler os dados. *@
+<QuickGrid @ref="grelha" Class="table align-middle" Items="pagamentos" Pagination="paginacao">
+    <TemplateColumn Context="p" Title="Reserva" SortBy="@porReserva">
+        <a href="@($"reservas/details?id={p.ReservaId}")">n.º @p.ReservaId</a>
+    </TemplateColumn>
+    <PropertyColumn Property="p => p.reserva.cliente.Email" Title="Cliente" Sortable="true" />
+    <PropertyColumn Property="p => p.reserva.Estado" Title="Estado da reserva" />
+    <PropertyColumn Property="p => p.Valor" Title="Valor (€)" Format="N2" Sortable="true" />
+    <PropertyColumn Property="p => p.Metodo" Title="Método" Sortable="true" />
+    <PropertyColumn Property="p => p.Estado" Title="Estado" Sortable="true" />
+    <PropertyColumn Property="p => p.DataPagamento" Title="Pago em" Format="dd/MM/yyyy" Sortable="true" />
+    <PropertyColumn Property="p => p.Referencia" Title="Referência" />
+    <TemplateColumn Context="p">
+        @if (p.Estado is EstadoPagamento.Pendente or EstadoPagamento.Falhado)
+        {
+            <button class="btn btn-sm btn-outline-success" @onclick="() => Simula(p.Id, true)">Pago</button>
+            <button class="btn btn-sm btn-outline-danger" @onclick="() => Simula(p.Id, false)">Falha</button>
+        }
+        else if (p.Estado == EstadoPagamento.Pago)
+        {
+            <button class="btn btn-sm btn-outline-secondary" @onclick="() => Reembolsa(p.Id)">Reembolsar</button>
+        }
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="paginacao" />
+
+@code {
+    private ApplicationDbContext context = default!;
+    private IQueryable<Pagamento> pagamentos = default!;
+    private QuickGrid<Pagamento>? grelha;
+
+    private string estado = "";
+    private string metodo = "";
+    private ResultadoOperacao? resultado;
+
+    private PaginationState paginacao = new() { ItemsPerPage = 10 };
+    private GridSort<Pagamento> porReserva = GridSort<Pagamento>.ByDescending(p => p.ReservaId);
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+        MontaConsulta();
+    }
+
+    private void MontaConsulta()
+    {
+        // ThenInclude: do pagamento à reserva, e da reserva ao cliente (dois JOIN).
+        IQueryable<Pagamento> consulta = context.Pagamentos
+            .AsNoTracking()
+            .Include(p => p.reserva).ThenInclude(r => r.cliente);
+
+        if (!string.IsNullOrEmpty(estado))
+        {
+            consulta = consulta.Where(p => p.Estado == estado);
+        }
+        if (!string.IsNullOrEmpty(metodo))
+        {
+            consulta = consulta.Where(p => p.Metodo == metodo);
+        }
+
+        pagamentos = consulta.OrderByDescending(p => p.Id);
+    }
+
+    // Primeiro volta à página 1 (e espera pela consulta), só depois troca a consulta:
+    // assim nunca há duas consultas ao mesmo tempo no mesmo contexto.
+    private async Task AplicaFiltros()
+    {
+        await paginacao.SetCurrentPageIndexAsync(0);
+        MontaConsulta();
+    }
+
+    // As ações chamam o serviço e pedem à grelha que volte a ler a página atual.
+    private async Task Simula(int pagamentoId, bool sucesso)
+    {
+        resultado = await Pagamentos.SimularAsync(pagamentoId, sucesso);
+        await grelha!.RefreshDataAsync();
+    }
+
+    private async Task Reembolsa(int pagamentoId)
+    {
+        resultado = await Pagamentos.ReembolsarAsync(pagamentoId);
+        await grelha!.RefreshDataAsync();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -5,8 +5,8 @@ Lista de todos os passos dos três guias da pasta `docs`, para o grupo saber, a 
 | Guia | Aplicação | Pré-requisito |
 |---|---|---|
 | `MyHotels_Gestao_Guia.html` | Gestão de Hotéis (backoffice), solução `MyHotels` | nenhum |
-| `MyHotels_API_Guia.html` | RESTfulAPI (ficha 6), solução `MyHotelsAPI` | Gestão até à secção 4 (base de dados criada e com dados) |
-| `MyHotels_Frontend_Guia.html` | Frontend: MAUI + Web + 4 RCL (ficha 7), solução `MyHotelsAPI` | API até à secção 2.l |
+| `MyHotels_API_Guia.html` | RESTfulAPI (ficha 6 e parte API da ficha 8), solução `MyHotelsAPI` | Gestão até à secção 4 (base de dados criada e com dados) |
+| `MyHotels_Frontend_Guia.html` | Frontend: MAUI + Web + 4 RCL (fichas 7 e 8), solução `MyHotelsAPI` | API até à 2.l para as secções 1 a 5; API completa para as 6 a 12 |
 
 Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de pedir saiu do trabalho (modos de disponibilização, preço base + percentagem). O logótipo está em `docs/logo`.
 
@@ -16,16 +16,19 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 
 | | |
 |---|---|
-| **Passo atual** | Secções 1 a 5 feitas; a seguir: **6.0 / 6.1** (páginas CRUD: Categorias) |
-| **Próximo passo** | Aplicar as alterações da V2 às entidades e ao contexto; depois 3.a AppConfig |
-| **Última atualização** | 2026-11-25 (enunciado V2: sem modos e com um só preço; API com CRUD na solução `MyHotelsAPI`; logótipo) |
-| **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), ainda não criada |
+| **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); a seguir: a **API**. Entrega: **28 de dezembro de 2026** |
+| **Próximo passo** | Guia da API, 1.a (criar a solução `MyHotelsAPI`) |
+| **Última atualização** | 2026-12-20 (guias da API e do frontend com a ficha 8; sessão 06) |
+| **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), criada e com os dados de exemplo |
 | **Projeto criado para** | SQL Server LocalDB (a pasta `Data/Migrations` do template fica) |
 
 > Atualizar esta caixa sempre que um passo muda de estado.
 
 ### 🔔 Lembretes em aberto
 
+- [ ] **Marco:** rever a secção **9** do guia da Gestão (`MyHotels_Gestao_Guia.html`), mais para o final do trabalho.
+- [ ] **Marco:** fazer a secção **10** do guia da Gestão, mais para o final do trabalho (antes da entrega, 28 de dezembro).
+- [x] As páginas e correções da sessão 05 ficam no projeto da Gestão (decidido a 2026-12-20, Marco).
 - [x] O **NIF** fica no `ApplicationUser` (decidido a 2026-12-12, Marco): já está no código desde o 2.3, como na ficha 5, e a ficha 8 também o mantém na tabela de utilizadores.
 - [x] Decisões da **versão 2 do enunciado** (2026-11-25, Marco): sai o que a V2 não pede (modos de disponibilização, preço base + percentagem); a API segue a ficha 6 (CRUD); duas soluções (`MyHotels` e `MyHotelsAPI`, com o frontend). Ver a sessão 03.
 - [ ] Contar ao colega as decisões da V2 e a nova organização em duas soluções.
@@ -98,7 +101,7 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
 | 3.a | `AppConfig` | `AppConfig.cs` | 🔍 | Marco | 2026-12-12 | Igual ao guia |
-| 3.b | Serviços: 5 interfaces + 5 classes | `Interfaces/I*Service.cs`, `Services/*Service.cs` (Imagens, Mensagens, Reservas, Pagamentos, Utilizadores) | ✅ | Claude | 2026-12-12 | Copiados do guia a pedido do Marco |
+| 3.b | Serviços: 5 interfaces + 5 classes | `Interfaces/I*Service.cs`, `Services/*Service.cs` (Imagens, Mensagens, Reservas, Pagamentos, Utilizadores) | ✅ | Claude | 2026-12-12 | Copiados do guia a pedido do Marco. 2026-12-20: transações e bloqueio por hotel em Reservas e Pagamentos (sessão 05) |
 | 3.c | Dados iniciais e de demonstração | `Data/Inicializacao.cs` | ✅ | Claude | 2026-12-12 | Copiado do guia a pedido do Marco |
 | 3.d | `Program.cs` completo (gravar em UTF-8) | `Program.cs` | ✅ | Claude | 2026-12-12 | Copiado do guia (UTF-8 com assinatura); compila com 0 erros e 0 avisos |
 
@@ -118,32 +121,32 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 | 5.c | `_Imports.razor` | `Components/_Imports.razor` | 🔍 | Marco | 2026-12-12 | Igual ao guia |
 | 5.d | Layout: MainLayout, TopBar (novo) e NavMenu, com os `.razor.css` | `Components/Layout/*` | ✅ | Claude | 2026-12-12 | Copiados do guia (6 ficheiros); compila com 0 erros e 0 avisos. Limpar e recompilar a solução depois de mexer em CSS |
 | 5.e | Painel (Home) e Sobre | `Components/Pages/Home.razor`, `Sobre.razor` | 🔍 | Marco | 2026-12-12 | Iguais ao guia |
-| 5.f | Login: só entram contas ativas | `Components/Account/Pages/Login.razor` (2 excertos) | 🔍 | Marco | 2026-12-12 | Os 2 excertos estão no sítio. Verificar no browser: `cliente3` não entra |
+| 5.f | Login: só entram administradores e funcionários ativos; o registo não inicia sessão | `Login.razor`, `Register.razor`, `StatusMessage.razor` | ✅ | Claude | 2026-12-20 | Corrigido e testado (sessão 05) |
 
 ### Secção 6: Páginas CRUD
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 6.0 | Ler como se usa o scaffolding (gerar, substituir logo os 5 ficheiros, compilar) | (nenhum) | ⬜ | | | Depois do 1.º scaffolding, comparar o `Program.cs` com o da secção 3.d |
-| 6.1 | Categorias | `Components/Pages/CategoriaPages/` (Index, Create, Edit, Details, Delete) | ⬜ | | | |
-| 6.2 | Hotéis | `Components/Pages/HotelPages/` (5 ficheiros) | ⬜ | | | |
-| 6.3 | Alojamentos | `Components/Pages/AlojamentoPages/` (5 ficheiros) | ⬜ | | | Atenção à ordem em `AplicaFiltros` |
-| 6.4 | Preços e stocks | `AlojamentoPages/Precos.razor` | ⬜ | | | |
-| 6.5 | Só listagem | `AlojamentoPages/Listagens.razor` | ⬜ | | | |
+| 6.0 | Ler como se usa o scaffolding (gerar, substituir logo os 5 ficheiros, compilar) | (nenhum) | ✅ | Claude | 2026-12-20 | Depois do 1.º scaffolding, comparar o `Program.cs` com o da secção 3.d |
+| 6.1 | Categorias | `Components/Pages/CategoriaPages/` (Index, Create, Read, Update, Delete) | ✅ | Claude | 2026-12-20 | |
+| 6.2 | Hotéis | `Components/Pages/HotelPages/` (5 ficheiros) | ✅ | Claude | 2026-12-20 | |
+| 6.3 | Alojamentos | `Components/Pages/AlojamentoPages/` (5 ficheiros) | ✅ | Claude | 2026-12-20 | Atenção à ordem em `AplicaFiltros` |
+| 6.4 | Preços e stocks | `AlojamentoPages/Precos.razor` | ✅ | Claude | 2026-12-20 | |
+| 6.5 | Só listagem | `AlojamentoPages/Listagens.razor` | ✅ | Claude | 2026-12-20 | |
 
 ### Secção 7: Reservas e pagamentos
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 7.a | Listagem de reservas | `Components/Pages/ReservaPages/Index.razor` | ⬜ | | | |
-| 7.b | Detalhe e decisões sobre uma reserva | `Components/Pages/ReservaPages/Details.razor` | ⬜ | | | Verificar: reservas 8, 7, 1 e 3 (secção 7 do guia) |
-| 7.c | Pagamentos | `Components/Pages/PagamentoPages/Index.razor` | ⬜ | | | Um pagamento por reserva |
+| 7.a | Listagem de reservas | `Components/Pages/ReservaPages/Index.razor` | ✅ | Claude | 2026-12-20 | |
+| 7.b | Detalhe e decisões sobre uma reserva | `Components/Pages/ReservaPages/Details.razor` | ✅ | Claude | 2026-12-20 | Verificar: reservas 8, 7, 1 e 3 (secção 7 do guia) |
+| 7.c | Pagamentos | `Components/Pages/PagamentoPages/Index.razor` | ✅ | Claude | 2026-12-20 | Um pagamento por reserva |
 
 ### Secção 8: Utilizadores e perfis
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 8 | Gestão de utilizadores | `Components/Pages/UtilizadorPages/Index.razor` | ⬜ | | | Testar como funcionário e como administrador |
+| 8 | Gestão de utilizadores | `Components/Pages/UtilizadorPages/Index.razor` | ✅ | Claude | 2026-12-20 | Testar como funcionário e como administrador |
 
 ### Secções 9 a 11: Relatório, testes e entrega
 
@@ -177,6 +180,14 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 | 3.a | Roteiro de testes no Swagger (34 pedidos: leitura, criar, alterar, apagar) | | ⬜ | | | |
 | 3.b | Dev Tunnel persistente e público | | ⬜ | | | Cada um cria o seu; desligar quando não for preciso (sem login, o CRUD está aberto) |
 | 3.c | Coleção do Postman (local e túnel) | | ⬜ | | | |
+| 4.a–4.b | Ler como funcionam os tokens; pacote JwtBearer 8.0.31; secção `Jwt` | `RESTfulAPI.csproj`, `appsettings.json` | ⬜ | | | |
+| 4.c | Opções, chaves RSA, claims, perfis, cadeado do Swagger | `Autenticacao/*` (6) | ⬜ | | | A pasta `Chaves` não vai para o Git |
+| 4.d–4.e | DTOs e Mapper das contas; `TokenService`, `AuthService` | `DTOs/*`, `ContaMapper`, `Services/*` | ⬜ | | | |
+| 4.f | `Program.cs` com Identity e JWT | `Program.cs` | ⬜ | | | |
+| 4.g | `AuthController`; `[Authorize]` nos 9 POST/PUT/DELETE do catálogo | `Controllers/*` | ⬜ | | | |
+| 4.h | Testes 35 a 48 (contas) | | ⬜ | | | |
+| 5.a–5.d | Reservas do cliente e pagamento simulado | `ReservaService`, `ReservasController`, DTOs, Mapper | ⬜ | | | Usa o mesmo bloqueio da Gestão |
+| 5.e | Testes 49 a 60 (reservas) | | ⬜ | | | |
 
 ## Guia do Frontend (`MyHotels_Frontend_Guia.html`)
 
@@ -196,11 +207,16 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 | 4.l | `EstadoApi` (teste de ligação à API) | `RCLAPI/EstadoApi.razor` | ⬜ | | | |
 | 4.m | Ícone e ecrã de arranque do MAUI com o logótipo | `Resources/AppIcon/appiconfg.svg`, `Resources/Splash/splash.svg`, `MyHotelsMAUI.csproj` | ⬜ | | | Cor `#12355B` |
 | 5.a–5.c | Correr: Web, Windows, Android (com túnel), tudo ao mesmo tempo | | ⬜ | | | Verificar: EstadoApi verde |
+| 6.a–6.f | Apagar o provisório; pacotes; ícones do `Ficha8_Recursos.zip`; `app.css` | | ⬜ | | | Até ao 10.f as apps não compilam: compilar só a biblioteca |
+| 7.a–7.e | DTOs, serviços, favoritos, carrinho e sessão | `RCLAPI/*` | ⬜ | | | |
+| 8.a–8.e | Componentes, barra de topo, página Registar | `RCLComum/*` | ⬜ | | | |
+| 9.a–9.b | Home, Alojamento, Favoritos; Carrinho, NovaReserva, MinhasReservas, DetalheReserva | `RCLAlojamentos/*`, `RCLReservas/*` | ⬜ | | | |
+| 10.a–10.f | App Web: sessão com cookie, Entrar, `Program.cs` | `MyHotelsBlazor/*` | ⬜ | | | |
+| 11.a–11.c | App MAUI: sessão no SecureStorage, Entrar, `MauiProgram.cs` | `MyHotelsMAUI/*` | ⬜ | | | |
+| 12.a–12.b | Roteiro do cliente (18 passos); comparar com as figuras do enunciado | | ⬜ | | | Interface muito diferente = reprovação |
 
 ## Depois destes guias
 
 | O quê | Estado |
 |---|---|
-| API: Identity + JWT (registo, login), `[Authorize]` no CRUD do catálogo, `POST /api/reservas`, as minhas reservas | ⬜ |
-| Frontend: DTOs e serviços na `RCLAPI`; catálogo, frisos (máx. 3), destaque, pesquisa, detalhe; reservas | ⬜ |
 | Relatório (regras de negócio das três aplicações), PDF e ZIP de entrega | ⬜ |
