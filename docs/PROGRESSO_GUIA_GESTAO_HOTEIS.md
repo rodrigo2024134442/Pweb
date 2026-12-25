@@ -16,9 +16,9 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 
 | | |
 |---|---|
-| **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); a seguir: a **API**. Entrega: **28 de dezembro de 2026** |
-| **Próximo passo** | Guia da API, 1.a (criar a solução `MyHotelsAPI`) |
-| **Última atualização** | 2026-12-20 (guias da API e do frontend com a ficha 8; sessão 06) |
+| **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); **API feita e testada** (falta o Dev Tunnel, 3.b, e o Postman, 3.c); a seguir: o **frontend**. Entrega: **28 de dezembro de 2026** |
+| **Próximo passo** | Guia do frontend, 1.a (projeto `MyHotelsMAUI` na solução `MyHotelsAPI`); Rodrigo: Dev Tunnel da API (3.b) |
+| **Última atualização** | 2026-12-25 (API, secções 1, 2, 4 e 5; sessão 07) |
 | **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), criada e com os dados de exemplo |
 | **Projeto criado para** | SQL Server LocalDB (a pasta `Data/Migrations` do template fica) |
 
@@ -32,6 +32,8 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 - [x] O **NIF** fica no `ApplicationUser` (decidido a 2026-12-12, Marco): já está no código desde o 2.3, como na ficha 5, e a ficha 8 também o mantém na tabela de utilizadores.
 - [x] Decisões da **versão 2 do enunciado** (2026-11-25, Marco): sai o que a V2 não pede (modos de disponibilização, preço base + percentagem); a API segue a ficha 6 (CRUD); duas soluções (`MyHotels` e `MyHotelsAPI`, com o frontend). Ver a sessão 03.
 - [ ] Contar ao colega as decisões da V2 e a nova organização em duas soluções.
+- [ ] Divisão do resto do trabalho proposta pelo Rodrigo (2026-12-25), **por confirmar com o Marco**: Rodrigo fica com a API, o frontend das secções 6 a 10, o relatório e o PDF; o Marco com o frontend das secções 1 a 5 e 11, os testes da Gestão (secção 10), a base de dados e o ZIP.
+- [ ] A API arranca em `https://localhost:7046` (porta do `launchSettings.json`, que vai no Git): é a que o frontend usa no `AppConfig` (passo 4.e), ou o endereço do túnel.
 - [ ] **Reler o porquê de cada entidade** (guia: secção 2.1 e blocos "Porquê" das secções 2.2 e 2.3), a pensar na defesa.
 
 > Quando um lembrete estiver resolvido, marcar `[x]` e escrever a decisão no registo da sessão em que foi tomada.
@@ -162,32 +164,32 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 0 | Ler: arquitetura, endpoints (CRUD da ficha 6 + destaque + disponibilidade), diferenças da ficha 6 | (nenhum) | ⬜ | | | |
-| 1.a | Solução **nova** `MyHotelsAPI` (pasta `MyHotelsAPI` do repositório) com o projeto `RESTfulAPI` (API Web ASP.NET Core, .NET 8, **Usar controles**) | `MyHotelsAPI.sln`, `RESTfulAPI.csproj` | ⬜ | | | Anotar a porta https do `launchSettings.json` |
-| 1.b | Correr e ver o Swagger do template | | ⬜ | | | |
-| 2.a | Apagar `WeatherForecast*` e `RESTfulAPI.http` | | ⬜ | | | |
-| 2.b | Pastas, pacotes (SqlServer, Identity.EntityFrameworkCore 8.0.31), documentação XML | `RESTfulAPI.csproj` | ⬜ | | | |
-| 2.c | 8 entidades (cópias das da Gestão) | `Entities/*` | ⬜ | | | |
-| 2.d | `ApplicationUser`, `AppDbContext`, `VerificacaoBaseDados` | `Data/*` | ⬜ | | | |
-| 2.e | 14 DTOs (6 de saída, 8 de entrada) | `DTOs/*` | ⬜ | | | |
-| 2.f | 3 Mappers (ToDto, ToEntity, AplicarEm) | `Mappers/*` | ⬜ | | | |
-| 2.g | 6 Repositories | `Repositories/*` | ⬜ | | | |
-| 2.h | Erros (2) e Services (8, com o `Imagens`) | `Erros/*`, `Services/*` | ⬜ | | | |
-| 2.i | Connection string igual à da Gestão | `appsettings.json` | ⬜ | | | |
-| 2.j | `Program.cs` | `Program.cs` | ⬜ | | | 6 `AddScoped` |
-| 2.k | 4 Controllers | `Controllers/*` | ⬜ | | | |
-| 2.l | Compilar e executar | | ⬜ | | | Verificar: "Base de dados verificada", 19 operações em 10 endereços |
-| 3.a | Roteiro de testes no Swagger (34 pedidos: leitura, criar, alterar, apagar) | | ⬜ | | | |
-| 3.b | Dev Tunnel persistente e público | | ⬜ | | | Cada um cria o seu; desligar quando não for preciso (sem login, o CRUD está aberto) |
+| 0 | Ler: arquitetura, endpoints (CRUD da ficha 6 + destaque + disponibilidade), diferenças da ficha 6 | (nenhum) | ✅ | Rodrigo | 2026-12-25 | |
+| 1.a | Solução **nova** `MyHotelsAPI` (pasta `MyHotelsAPI` do repositório) com o projeto `RESTfulAPI` (API Web ASP.NET Core, .NET 8, **Usar controles**) | `MyHotelsAPI.sln`, `RESTfulAPI.csproj` | ✅ | Claude | 2026-12-25 | Criada com o template de API Web (.NET 8, com controllers), como no guia. Porta https: 7046 |
+| 1.b | Correr e ver o Swagger do template | | ✅ | Claude | 2026-12-25 | O template foi limpo logo a seguir (2.a); o Swagger viu-se com a API completa (2.l) |
+| 2.a | Apagar `WeatherForecast*` e `RESTfulAPI.http` | | ✅ | Claude | 2026-12-25 | |
+| 2.b | Pastas, pacotes (SqlServer, Identity.EntityFrameworkCore 8.0.31), documentação XML | `RESTfulAPI.csproj` | ✅ | Claude | 2026-12-25 | |
+| 2.c | 8 entidades (cópias das da Gestão) | `Entities/*` | ✅ | Claude | 2026-12-25 | Iguais às da Gestão (só sem `ValidaMorada`, como diz o guia) |
+| 2.d | `ApplicationUser`, `AppDbContext`, `VerificacaoBaseDados` | `Data/*` | ✅ | Claude | 2026-12-25 | |
+| 2.e | 14 DTOs (6 de saída, 8 de entrada) | `DTOs/*` | ✅ | Claude | 2026-12-25 | |
+| 2.f | 3 Mappers (ToDto, ToEntity, AplicarEm) | `Mappers/*` | ✅ | Claude | 2026-12-25 | |
+| 2.g | 6 Repositories | `Repositories/*` | ✅ | Claude | 2026-12-25 | |
+| 2.h | Erros (2) e Services (8, com o `Imagens`) | `Erros/*`, `Services/*` | ✅ | Claude | 2026-12-25 | |
+| 2.i | Connection string igual à da Gestão | `appsettings.json` | ✅ | Claude | 2026-12-25 | |
+| 2.j | `Program.cs` | `Program.cs` | ✅ | Claude | 2026-12-25 | 6 `AddScoped` |
+| 2.k | 4 Controllers | `Controllers/*` | ✅ | Claude | 2026-12-25 | |
+| 2.l | Compilar e executar | | ✅ | Rodrigo | 2026-12-25 | Compila com 0 erros e 0 avisos e arranca com a `MyHotelsPWeb` |
+| 3.a | Roteiro de testes no Swagger (34 pedidos: leitura, criar, alterar, apagar) | | ✅ | Rodrigo, com o Claude | 2026-12-25 | Os 34 pedidos dão o esperado (o 34, PATCH, feito por fetch e não no Postman); os registos de teste foram apagados |
+| 3.b | Dev Tunnel persistente e público | | ⬜ | Rodrigo | | Cada um cria o seu; desligar quando não for preciso (sem login, o CRUD está aberto) |
 | 3.c | Coleção do Postman (local e túnel) | | ⬜ | | | |
-| 4.a–4.b | Ler como funcionam os tokens; pacote JwtBearer 8.0.31; secção `Jwt` | `RESTfulAPI.csproj`, `appsettings.json` | ⬜ | | | |
-| 4.c | Opções, chaves RSA, claims, perfis, cadeado do Swagger | `Autenticacao/*` (6) | ⬜ | | | A pasta `Chaves` não vai para o Git |
-| 4.d–4.e | DTOs e Mapper das contas; `TokenService`, `AuthService` | `DTOs/*`, `ContaMapper`, `Services/*` | ⬜ | | | |
-| 4.f | `Program.cs` com Identity e JWT | `Program.cs` | ⬜ | | | |
-| 4.g | `AuthController`; `[Authorize]` nos 9 POST/PUT/DELETE do catálogo | `Controllers/*` | ⬜ | | | |
-| 4.h | Testes 35 a 48 (contas) | | ⬜ | | | |
-| 5.a–5.d | Reservas do cliente e pagamento simulado | `ReservaService`, `ReservasController`, DTOs, Mapper | ⬜ | | | Usa o mesmo bloqueio da Gestão |
-| 5.e | Testes 49 a 60 (reservas) | | ⬜ | | | |
+| 4.a–4.b | Ler como funcionam os tokens; pacote JwtBearer 8.0.31; secção `Jwt` | `RESTfulAPI.csproj`, `appsettings.json` | ✅ | Claude | 2026-12-25 | |
+| 4.c | Opções, chaves RSA, claims, perfis, cadeado do Swagger | `Autenticacao/*` (6) | ✅ | Claude | 2026-12-25 | A pasta `Chaves` não vai para o Git (cria o seu `.gitignore`) |
+| 4.d–4.e | DTOs e Mapper das contas; `TokenService`, `AuthService` | `DTOs/*`, `ContaMapper`, `Services/*` | ✅ | Claude | 2026-12-25 | |
+| 4.f | `Program.cs` com Identity e JWT | `Program.cs` | ✅ | Claude | 2026-12-25 | |
+| 4.g | `AuthController`; `[Authorize]` nos 9 POST/PUT/DELETE do catálogo | `Controllers/*` | ✅ | Claude | 2026-12-25 | `[Authorize]` nos 9 POST/PUT/DELETE |
+| 4.h | Testes 35 a 48 (contas) | | ✅ | Rodrigo, com o Claude | 2026-12-25 | Os 14 pedidos dão o esperado; ficou a conta de teste `ana@exemplo.pt` (Pendente) |
+| 5.a–5.d | Reservas do cliente e pagamento simulado | `ReservaService`, `ReservasController`, DTOs, Mapper | ✅ | Claude | 2026-12-25 | Usa o mesmo bloqueio da Gestão |
+| 5.e | Testes 49 a 60 (reservas) | | ✅ | Rodrigo, com o Claude | 2026-12-25 | Os 12 pedidos dão o esperado; ficou a reserva 10 do `cliente1` (paga, Pendente) |
 
 ## Guia do Frontend (`MyHotels_Frontend_Guia.html`)
 
