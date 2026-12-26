@@ -1,0 +1,28 @@
+@inject HttpClient Http
+
+<div class="alert @classe" role="status">
+    <strong>RESTfulAPI:</strong> @mensagem
+</div>
+
+@code {
+    private string mensagem = "a verificar a ligação...";
+    private string classe = "alert-secondary";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Pede a lista de hotéis e só olha para o status code
+            var resposta = await Http.GetAsync("api/hoteis");
+
+            mensagem = $"{(int)resposta.StatusCode} {resposta.StatusCode} em {Http.BaseAddress}api/hoteis";
+            classe = resposta.IsSuccessStatusCode ? "alert-success" : "alert-warning";
+        }
+        catch (Exception ex)
+        {
+            // Não chegou resposta nenhuma: API parada, porta errada ou endereço mal escrito
+            mensagem = $"sem ligação a {Http.BaseAddress} ({ex.Message})";
+            classe = "alert-danger";
+        }
+    }
+}

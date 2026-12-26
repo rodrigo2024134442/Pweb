@@ -17,8 +17,8 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 | | |
 |---|---|
 | **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); **API feita e testada** (falta o Dev Tunnel, 3.b, e o Postman, 3.c); a seguir: o **frontend**. Entrega: **28 de dezembro de 2026** |
-| **Próximo passo** | Guia do frontend, 1.a (projeto `MyHotelsMAUI` na solução `MyHotelsAPI`); Rodrigo: Dev Tunnel da API (3.b) |
-| **Última atualização** | 2026-12-25 (API, secções 1, 2, 4 e 5; sessão 07) |
+| **Próximo passo** | Marco: rever as secções 1 a 5 do frontend e fazer commit; Rodrigo: secções 6 a 10 depois do pull |
+| **Última atualização** | 2026-12-26 (frontend, secções 1 a 5; sessão 08) |
 | **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), criada e com os dados de exemplo |
 | **Projeto criado para** | SQL Server LocalDB (a pasta `Data/Migrations` do template fica) |
 
@@ -195,20 +195,20 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 1.a–1.b | Projeto `MyHotelsMAUI` (MAUI Blazor Hybrid, .NET 8) na solução `MyHotelsAPI`; correr em Windows | | ⬜ | | | |
-| 2.a–2.b | Projeto `MyHotelsBlazor` (Web, .NET 8, Servidor, **Global**) | | ⬜ | | | |
-| 3.a–3.b | 4 RCL (`RCLAPI`, `RCLComum`, `RCLAlojamentos`, `RCLReservas`), sem "Páginas e visualizações de suporte"; limpar exemplos | | ⬜ | | | |
-| 4.a | Referências entre projetos (só para baixo) | `.csproj` | ⬜ | | | |
-| 4.b | `Microsoft.Extensions.Http` 8.0.1 no MAUI | `MyHotelsMAUI.csproj` | ⬜ | | | |
-| 4.c–4.d | CSS, ícone, menu e logótipo para a `RCLComum`; caminhos `_content/RCLComum/` | `index.html`, `App.razor`, `RCLComum/wwwroot/` | ⬜ | | | Logótipo e favicon de `docs/logo` |
-| 4.e | `AppConfig` (porta da API / túnel) | `RCLAPI/AppConfig.cs` | ⬜ | | | Combinar a porta com o colega |
-| 4.f | Os 6 `_Imports.razor` | | ⬜ | | | |
-| 4.g | Menu e páginas provisórias | `NavMenu.razor`, `AlojamentosComponent`, `ReservasComponent` | ⬜ | | | |
-| 4.h–4.j | `Routes.razor` (2), `Program.cs`, `MauiProgram.cs` | | ⬜ | | | |
-| 4.k | Pasta `images` e Home | `wwwroot/images/myhotels.png` (= `docs/logo/logo-myhotels.png`), `Home.razor` (2) | ⬜ | | | |
-| 4.l | `EstadoApi` (teste de ligação à API) | `RCLAPI/EstadoApi.razor` | ⬜ | | | |
-| 4.m | Ícone e ecrã de arranque do MAUI com o logótipo | `Resources/AppIcon/appiconfg.svg`, `Resources/Splash/splash.svg`, `MyHotelsMAUI.csproj` | ⬜ | | | Cor `#12355B` |
-| 5.a–5.c | Correr: Web, Windows, Android (com túnel), tudo ao mesmo tempo | | ⬜ | | | Verificar: EstadoApi verde |
+| 1.a–1.b | Projeto `MyHotelsMAUI` (MAUI Blazor Hybrid, .NET 8) na solução `MyHotelsAPI`; correr em Windows | | ✅ | Claude | 2026-12-26 | |
+| 2.a–2.b | Projeto `MyHotelsBlazor` (Web, .NET 8, Servidor, **Global**) | | ✅ | Claude | 2026-12-26 | |
+| 3.a–3.b | 4 RCL (`RCLAPI`, `RCLComum`, `RCLAlojamentos`, `RCLReservas`), sem "Páginas e visualizações de suporte"; limpar exemplos | | ✅ | Claude | 2026-12-26 | |
+| 4.a | Referências entre projetos (só para baixo) | `.csproj` | ✅ | Claude | 2026-12-26 | |
+| 4.b | `Microsoft.Extensions.Http` 8.0.1 no MAUI | `MyHotelsMAUI.csproj` | ✅ | Claude | 2026-12-26 | |
+| 4.c–4.d | CSS, ícone, menu e logótipo para a `RCLComum`; caminhos `_content/RCLComum/` | `index.html`, `App.razor`, `RCLComum/wwwroot/` | ✅ | Claude | 2026-12-26 | Logótipo e favicon de `docs/logo` |
+| 4.e | `AppConfig` (porta da API / túnel) | `RCLAPI/AppConfig.cs` | ✅ | Claude | 2026-12-26 | `ApiUrlLocal` = `https://localhost:7046/` (a porta da API do Rodrigo, que vai no Git) |
+| 4.f | Os 6 `_Imports.razor` | | ✅ | Claude | 2026-12-26 | |
+| 4.g | Menu e páginas provisórias | `NavMenu.razor`, `AlojamentosComponent`, `ReservasComponent` | ✅ | Claude | 2026-12-26 | |
+| 4.h–4.j | `Routes.razor` (2), `Program.cs`, `MauiProgram.cs` | | ✅ | Claude | 2026-12-26 | |
+| 4.k | Pasta `images` e Home | `wwwroot/images/myhotels.png` (= `docs/logo/logo-myhotels.png`), `Home.razor` (2) | ✅ | Claude | 2026-12-26 | |
+| 4.l | `EstadoApi` (teste de ligação à API) | `RCLAPI/EstadoApi.razor` | ✅ | Claude | 2026-12-26 | |
+| 4.m | Ícone e ecrã de arranque do MAUI com o logótipo | `Resources/AppIcon/appiconfg.svg`, `Resources/Splash/splash.svg`, `MyHotelsMAUI.csproj` | ✅ | Claude | 2026-12-26 | Cor `#12355B` |
+| 5.a–5.c | Correr: Web, Windows, Android (com túnel), tudo ao mesmo tempo | | ✅ | Claude | 2026-12-26 | Web: estilos, logótipo, "200 OK em https://localhost:7046/api/hoteis", F5 em `/alojamentos` sem 404. MAUI: compila (Windows e Android); não foi aberto |
 | 6.a–6.f | Apagar o provisório; pacotes; ícones do `Ficha8_Recursos.zip`; `app.css` | | ⬜ | | | Até ao 10.f as apps não compilam: compilar só a biblioteca |
 | 7.a–7.e | DTOs, serviços, favoritos, carrinho e sessão | `RCLAPI/*` | ⬜ | | | |
 | 8.a–8.e | Componentes, barra de topo, página Registar | `RCLComum/*` | ⬜ | | | |
