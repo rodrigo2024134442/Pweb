@@ -24,10 +24,24 @@ public static class VerificacaoBaseDados
         var onde = $"servidor '{cs.DataSource}', base de dados '{cs.InitialCatalog}'";
 
         // 1. Consegue ligar-se? O servidor tem de responder, e a base de dados tem de existir.
+        // O LocalDB desliga-se quando ninguém o usa e, ao voltar a arrancar, às vezes falha à primeira.
+        // Por isso tenta-se até 6 vezes, com 5 segundos entre tentativas, antes de desistir.
         try
         {
-            await db.Database.OpenConnectionAsync();
-            await db.Database.CloseConnectionAsync();
+            for (var tentativa = 1; ; tentativa++)
+            {
+                try
+                {
+                    await db.Database.OpenConnectionAsync();
+                    await db.Database.CloseConnectionAsync();
+                    break;
+                }
+                catch (Exception) when (tentativa < 6)
+                {
+                    logger.LogWarning("A base de dados ainda não responde ({Onde}), tentativa {Tentativa} de 6. Nova tentativa em 5 segundos.", onde, tentativa);
+                    await Task.Delay(TimeSpan.FromSeconds(5));
+                }
+            }
         }
         catch (Exception ex)
         {

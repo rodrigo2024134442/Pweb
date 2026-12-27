@@ -1,19 +1,78 @@
+/* O mesmo visual das apps MyHotels (RCLComum/wwwroot/app.css): preto, dourado e marfim, numa só família de letra. */
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-variant-numeric: lining-nums;
+    color: #222222;
+    background-color: #f6f3ee;
+}
+
+h1, h2, h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #141414;
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: #8a6d12;
 }
+
+    a:hover, .btn-link:hover {
+        color: #5e4a0b;
+    }
+
+/* As tabelas das listagens: cabeçalho preto com letra dourada, fundo branco. */
+.table {
+    --bs-table-bg: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+    .table > thead th {
+        background-color: #0d0d0d;
+        color: #e8cf7a;
+        font-weight: 600;
+        border-bottom: 2px solid #d4af37;
+    }
+
+        /* Os títulos das colunas que ordenam a tabela são ligações ou botões (QuickGrid): dourados também. */
+        .table > thead th a, .table > thead th .btn-link, .table > thead th button {
+            color: #e8cf7a;
+        }
+
+            .table > thead th a:hover {
+                color: #ffffff;
+            }
+
+/* Os cartões do painel: brancos, com sombra, como os das apps. */
+.card {
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.btn-outline-primary {
+    color: #0d0d0d;
+    border-color: #0d0d0d;
+}
+
+    .btn-outline-primary:hover, .btn-outline-primary:focus, .btn-outline-primary:active {
+        color: #fff;
+        background-color: #0d0d0d;
+        border-color: #d4af37;
+    }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: #0d0d0d;   /* preto e dourado, como o logótipo */
+    border-color: #0d0d0d;
 }
 
+    .btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+        color: #fff;
+        background-color: #2a2a2a;
+        border-color: #d4af37;
+    }
+
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #d4af37;   /* contorno dourado no elemento com o foco */
 }
 
 .content {

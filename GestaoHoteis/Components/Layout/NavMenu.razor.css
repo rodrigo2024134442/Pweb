@@ -1,4 +1,4 @@
-﻿/* Estilos do NavMenu. Só se aplicam a este componente (isolamento de CSS). */
+/* Estilos do NavMenu. Só se aplicam a este componente (isolamento de CSS). */
 
 /* Botão que abre o menu em ecrãs estreitos (telemóvel). Igual ao template. */
 .navbar-toggler {
@@ -21,14 +21,14 @@
 /* Faixa do nome da cadeia, no topo do menu. */
 .top-row {
     height: 3.5rem;
-    background-color: #0b2340;
+    background-color: #000000;
     text-align: center;
 }
 
 /* O logótipo: ocupa a altura da faixa, com uma margem. Se a imagem faltar,
    o texto do alt aparece a dourado. */
 .logo-span {
-    color: #D5B403;
+    color: #D4AF37;
     font-size: 28px;
     text-decoration: none;
     vertical-align: middle;
@@ -41,7 +41,7 @@
 
 /* Os títulos dos grupos do menu (Oferta, Vendas, Pessoas). */
 .nav-titulo {
-    color: #8fb3d9;
+    color: #c9b27a;
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -97,10 +97,11 @@
         width: 100%;
     }
 
-/* A entrada da página atual fica realçada (o NavLink põe-lhe a classe active). */
+/* A entrada da página atual fica realçada a dourado (o NavLink põe-lhe a classe active). */
 .nav-item ::deep a.active {
-    background-color: rgba(255,255,255,0.25);
-    color: white;
+    background-color: rgba(212, 175, 55, 0.18);
+    box-shadow: inset 3px 0 0 #d4af37;
+    color: #e8cf7a;
 }
 
 .nav-item ::deep .nav-link:hover {
@@ -110,7 +111,7 @@
 
 .nav-scrollable {
     display: none;
-    background-color: #12355b;
+    background-color: #0d0d0d;
 }
 
 .navbar-toggler:checked ~ .nav-scrollable {

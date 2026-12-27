@@ -4,9 +4,9 @@ Lista de todos os passos dos três guias da pasta `docs`, para o grupo saber, a 
 
 | Guia | Aplicação | Pré-requisito |
 |---|---|---|
-| `MyHotels_Gestao_Guia.html` | Gestão de Hotéis (backoffice), solução `MyHotels` | nenhum |
+| `MyHotels_Gestao_Guia.html` | Gestão de Hotéis (backoffice), solução `MyHotelsGestao` | nenhum |
 | `MyHotels_API_Guia.html` | RESTfulAPI (ficha 6 e parte API da ficha 8), solução `MyHotelsAPI` | Gestão até à secção 4 (base de dados criada e com dados) |
-| `MyHotels_Frontend_Guia.html` | Frontend: MAUI + Web + 4 RCL (fichas 7 e 8), solução `MyHotelsAPI` | API até à 2.l para as secções 1 a 5; API completa para as 6 a 12 |
+| `MyHotels_Frontend_Guia.html` | Frontend: MAUI + Web + 4 RCL (fichas 7 e 8), solução `MyHotelsFrontend` | API até à 2.l para as secções 1 a 5; API completa para as 6 a 12 |
 
 Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de pedir saiu do trabalho (modos de disponibilização, preço base + percentagem). O logótipo está em `docs/logo`.
 
@@ -17,8 +17,8 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 | | |
 |---|---|
 | **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); **API feita e testada** (falta o Postman, 3.c; o Dev Tunnel está feito); **frontend até à secção 10 feito e testado na Web**; a seguir: o MAUI (secção 11). Entrega: **28 de dezembro de 2026** |
-| **Próximo passo** | Marco: secção 11 do frontend (MAUI); Rodrigo: relatório e testes finais |
-| **Última atualização** | 2026-12-27 (frontend, secções 6 a 10; sessão 09) |
+| **Próximo passo** | Marco: correr o MAUI em Windows Machine no Visual Studio (API na solução `MyHotelsAPI`, MAUI na `MyHotelsFrontend`) e o roteiro (secção 12) no MAUI, depois commit; Rodrigo: relatório e testes finais |
+| **Última atualização** | 2026-12-27 (frontend, secção 11; sessão 10) |
 | **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), criada e com os dados de exemplo |
 | **Projeto criado para** | SQL Server LocalDB (a pasta `Data/Migrations` do template fica) |
 
@@ -30,6 +30,8 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 - [ ] **Marco:** fazer a secção **10** do guia da Gestão, mais para o final do trabalho (antes da entrega, 28 de dezembro).
 - [x] As páginas e correções da sessão 05 ficam no projeto da Gestão (decidido a 2026-12-20, Marco).
 - [x] O **NIF** fica no `ApplicationUser` (decidido a 2026-12-12, Marco): já está no código desde o 2.3, como na ficha 5, e a ficha 8 também o mantém na tabela de utilizadores.
+- [x] **Visual novo** (2026-12-27, Marco): logótipo preto e dourado com 5 estrelas; tema preto, dourado e marfim nas apps (Web e MAUI) e na Gestão; fotografias do Pexels nos dados de exemplo (`img/seed/*.jpg`). A disposição das figuras do enunciado não mudou. **A base de dados `MyHotelsPWeb` tem de ser recriada** para ter as fotografias (ver a sessão 10). Créditos das fotografias para o relatório: sessão 10.
+- [x] **Três soluções** (2026-12-27, Marco): `MyHotelsGestao` (Gestão; era `MyHotels.sln`), `MyHotelsAPI` (só a API) e `MyHotelsFrontend` (MAUI, Web e as 4 RCL, na pasta `MyHotelsFrontend`). O enunciado não diz quantas soluções; fala em três aplicações. Guias atualizados. Mais uma quarta, `MyHotels.sln` na raiz, com os 8 projetos, para abrir e correr tudo numa só janela. **Rodrigo: fazer `git pull` antes de mexer no frontend e abrir as soluções pelos nomes novos.**
 - [x] Decisões da **versão 2 do enunciado** (2026-11-25, Marco): sai o que a V2 não pede (modos de disponibilização, preço base + percentagem); a API segue a ficha 6 (CRUD); duas soluções (`MyHotels` e `MyHotelsAPI`, com o frontend). Ver a sessão 03.
 - [ ] Contar ao colega as decisões da V2 e a nova organização em duas soluções.
 - [x] Divisão do resto do trabalho proposta pelo Rodrigo (2026-12-25), **aceite pelo Marco a 2026-12-26**: Rodrigo fica com a API, o frontend das secções 6 a 10, o relatório e o PDF; o Marco com o frontend das secções 1 a 5 e 11, os testes da Gestão (secção 10), a base de dados e o ZIP.
@@ -85,7 +87,7 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 1.a | Solução `MyHotels` + projeto `GestaoHoteis` (Aplicativo Web Blazor, .NET 8, Contas Individuais, Servidor, Global) | `MyHotels.sln`, `GestaoHoteis.csproj` | ✅ | Marco | 2026-10-25 | Criado para LocalDB |
+| 1.a | Solução `MyHotels` + projeto `GestaoHoteis` (Aplicativo Web Blazor, .NET 8, Contas Individuais, Servidor, Global) | `MyHotels.sln` (hoje `MyHotelsGestao.sln`), `GestaoHoteis.csproj` | ✅ | Marco | 2026-10-25 | Criado para LocalDB |
 | 1.b | Apagar `Counter`, `Weather`, `Error` e `Auth` | `Components/Pages/` | ✅ | Marco | 2026-10-25 | Só ficou `Home.razor` |
 | 1.c | Instalar a QuickGrid (`Microsoft.AspNetCore.Components.QuickGrid.EntityFrameworkAdapter` 8.0.31); connection string `Database=MyHotelsPWeb` | `GestaoHoteis.csproj`, `appsettings.json` | ✅ | Marco | 2026-10-26 | QuickGrid 8.0.31 instalada |
 | 1.d | Ícones em `wwwroot/img`; imagens de exemplo em `wwwroot/img/seed`; logótipo | `wwwroot/img/`, `wwwroot/img/seed/`, `wwwroot/favicon.png` | ✅ | Claude | 2026-11-25 | 7 ícones + 11 imagens (2026-10-26); logótipo (`logo-myhotels.png`, `logo-myhotels-branco.png`) e `favicon.png` novo (2026-11-25), do mesmo canvas |
@@ -195,7 +197,7 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 
 | Passo | O que se faz | Ficheiros | Estado | Quem | Data | Notas |
 |---|---|---|---|---|---|---|
-| 1.a–1.b | Projeto `MyHotelsMAUI` (MAUI Blazor Hybrid, .NET 8) na solução `MyHotelsAPI`; correr em Windows | | ✅ | Claude | 2026-12-26 | |
+| 1.a–1.b | Projeto `MyHotelsMAUI` (MAUI Blazor Hybrid, .NET 8) na solução `MyHotelsAPI`; correr em Windows | | ✅ | Claude | 2026-12-26 | Em 2026-12-27 os seis projetos passaram para a solução `MyHotelsFrontend` (pasta `MyHotelsFrontend`) |
 | 2.a–2.b | Projeto `MyHotelsBlazor` (Web, .NET 8, Servidor, **Global**) | | ✅ | Claude | 2026-12-26 | |
 | 3.a–3.b | 4 RCL (`RCLAPI`, `RCLComum`, `RCLAlojamentos`, `RCLReservas`), sem "Páginas e visualizações de suporte"; limpar exemplos | | ✅ | Claude | 2026-12-26 | |
 | 4.a | Referências entre projetos (só para baixo) | `.csproj` | ✅ | Claude | 2026-12-26 | |
@@ -207,14 +209,14 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 | 4.h–4.j | `Routes.razor` (2), `Program.cs`, `MauiProgram.cs` | | ✅ | Claude | 2026-12-26 | |
 | 4.k | Pasta `images` e Home | `wwwroot/images/myhotels.png` (= `docs/logo/logo-myhotels.png`), `Home.razor` (2) | ✅ | Claude | 2026-12-26 | |
 | 4.l | `EstadoApi` (teste de ligação à API) | `RCLAPI/EstadoApi.razor` | ✅ | Claude | 2026-12-26 | |
-| 4.m | Ícone e ecrã de arranque do MAUI com o logótipo | `Resources/AppIcon/appiconfg.svg`, `Resources/Splash/splash.svg`, `MyHotelsMAUI.csproj` | ✅ | Claude | 2026-12-26 | Cor `#12355B` |
+| 4.m | Ícone e ecrã de arranque do MAUI com o logótipo | `Resources/AppIcon/appiconfg.svg`, `Resources/Splash/splash.svg`, `MyHotelsMAUI.csproj` | ✅ | Claude | 2026-12-26 | Cor `#12355B` (desde 2026-12-27: `#0D0D0D`, logótipo preto e dourado) |
 | 5.a–5.c | Correr: Web, Windows, Android (com túnel), tudo ao mesmo tempo | | ✅ | Claude | 2026-12-26 | Web: estilos, logótipo, "200 OK em https://localhost:7046/api/hoteis", F5 em `/alojamentos` sem 404. MAUI: compila (Windows e Android); não foi aberto |
-| 6.a–6.f | Apagar o provisório; pacotes; ícones do `Ficha8_Recursos.zip`; `app.css` | | ✅ | Rodrigo, com o Claude | 2026-12-27 | Os ícones não vieram do zip (não o tínhamos): foram desenhados de novo, com os mesmos nomes. Até ao 11 o MAUI não compila |
+| 6.a–6.f | Apagar o provisório; pacotes; ícones do `Ficha8_Recursos.zip`; `app.css` | | ✅ | Rodrigo, com o Claude | 2026-12-27 | Os ícones não vieram do zip (não o tínhamos): foram desenhados de novo, com os mesmos nomes. Decisão do Marco (2026-12-27): ficam estes, não se trocam pelos do zip. Até ao 11 o MAUI não compila |
 | 7.a–7.e | DTOs, serviços, favoritos, carrinho e sessão | `RCLAPI/*` | ✅ | Claude | 2026-12-27 | Copiado do guia |
 | 8.a–8.e | Componentes, barra de topo, página Registar | `RCLComum/*` | ✅ | Claude | 2026-12-27 | Copiado do guia |
 | 9.a–9.b | Home, Alojamento, Favoritos; Carrinho, NovaReserva, MinhasReservas, DetalheReserva | `RCLAlojamentos/*`, `RCLReservas/*` | ✅ | Claude | 2026-12-27 | Copiado do guia |
 | 10.a–10.f | App Web: sessão com cookie, Entrar, `Program.cs` | `MyHotelsBlazor/*` | ✅ | Rodrigo, com o Claude | 2026-12-27 | Compila (5 projetos, 0 falhas) e arranca com a API |
-| 11.a–11.c | App MAUI: sessão no SecureStorage, Entrar, `MauiProgram.cs` | `MyHotelsMAUI/*` | ⬜ | | | |
+| 11.a–11.c | App MAUI: sessão no SecureStorage, Entrar, `MauiProgram.cs` | `MyHotelsMAUI/*` | 🟡 | Claude | 2026-12-27 | 11.a e 11.b feitos: a solução inteira compila com 0 erros e 0 avisos. 11.c (correr) por fazer: abrir no Visual Studio (Windows Machine) |
 | 12.a–12.b | Roteiro do cliente (18 passos); comparar com as figuras do enunciado | | 🟡 | Rodrigo, com o Claude | 2026-12-27 | Web: os 18 passos passam e a Home bate com as figuras. Falta o MAUI (depois da secção 11) e ver em ecrã de telemóvel. Interface muito diferente = reprovação |
 
 ## Depois destes guias

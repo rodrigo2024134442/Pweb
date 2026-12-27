@@ -1,0 +1,17 @@
+@* "A nossa sugestão": um alojamento escolhido ao acaso pela API, no fundo da Home.
+   Como nas figuras: a imagem à esquerda e o texto à direita ("A nossa sugestão", o alojamento e o preço). *@
+
+<section class="sugestao">
+    <a class="sugestao-imagem" href="alojamento/@Alojamento.Id">
+        <ImagemCatalogo Imagem="Alojamento.Imagem" Alt="@Alojamento.Nome" />
+    </a>
+    <h2 class="sugestao-texto">
+        <span class="sugestao-titulo">A nossa sugestão</span>
+        <a href="alojamento/@Alojamento.Id">@Alojamento.Nome @Formatos.Euros(Alojamento.Preco)/noite</a>
+        <small>@Alojamento.Hotel.Nome <Estrelas Numero="Alojamento.Estrelas" /></small>
+    </h2>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+}

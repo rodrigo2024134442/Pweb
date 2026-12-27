@@ -1,9 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
-<polygon points="64.0,15.0 66.5,21.6 73.5,21.9 68.0,26.3 69.9,33.1 64.0,29.2 58.1,33.1 60.0,26.3 54.5,21.9 61.5,21.6" fill="#D5B403"></polygon>
-<path d="M26 100 V54 L45 35 L64 54 L83 35 L102 54 V100" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" stroke-linecap="butt"></path>
-<rect x="36" y="64" width="10" height="10" rx="2" fill="#9DB9D6"></rect>
-<rect x="82" y="64" width="10" height="10" rx="2" fill="#9DB9D6"></rect>
-<path d="M55 100 V82 A9 9 0 0 1 73 82 V100 Z" fill="#D5B403"></path>
-<line x1="18" y1="100" x2="110" y2="100" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"></line>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3DC93"/><stop offset="0.55" stop-color="#D4AF37"/><stop offset="1" stop-color="#A67C1F"/></linearGradient></defs><polygon points="9.5,69.0 11.3,73.7 16.3,73.9 12.4,77.1 13.7,82.0 9.5,79.2 5.3,82.0 6.6,77.1 2.7,73.9 7.7,73.7" fill="url(#ouro)"/><polygon points="30.7,41.3 32.5,46.0 37.6,46.3 33.6,49.4 35.0,54.3 30.7,51.5 26.5,54.3 27.9,49.4 23.9,46.3 29.0,46.0" fill="url(#ouro)"/><polygon points="64.0,30.8 65.8,35.6 70.8,35.8 66.9,38.9 68.2,43.8 64.0,41.0 59.8,43.8 61.1,38.9 57.2,35.8 62.2,35.6" fill="url(#ouro)"/><polygon points="97.3,41.3 99.0,46.0 104.1,46.3 100.1,49.4 101.5,54.3 97.3,51.5 93.0,54.3 94.4,49.4 90.4,46.3 95.5,46.0" fill="url(#ouro)"/><polygon points="118.5,69.0 120.3,73.7 125.3,73.9 121.4,77.1 122.7,82.0 118.5,79.2 114.3,82.0 115.6,77.1 111.7,73.9 116.7,73.7" fill="url(#ouro)"/>
+<path d="M30 102 V62 L47 46 L64 62 L81 46 L98 62 V102" fill="none" stroke="url(#ouro)" stroke-width="7" stroke-linejoin="round"/>
+<rect x="40" y="70" width="8" height="9" rx="1.5" fill="url(#ouro)"/><rect x="80" y="70" width="8" height="9" rx="1.5" fill="url(#ouro)"/>
+<path d="M56 102 V88 A8 8 0 0 1 72 88 V102 Z" fill="url(#ouro)"/>
+<line x1="22" y1="102" x2="106" y2="102" stroke="url(#ouro)" stroke-width="5" stroke-linecap="round"/></svg>

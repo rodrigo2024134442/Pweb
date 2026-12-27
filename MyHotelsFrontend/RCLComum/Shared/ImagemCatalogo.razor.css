@@ -1,0 +1,13 @@
+.imagem-catalogo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;     /* fotografias: enchem o espaço (cortam um pouco as pontas), sem deformar */
+    border-radius: 0.5rem;
+}
+
+/* Sem fotografia (a "sem imagem" ou o logótipo dos cartões "Todos"): cabe toda, sem cortes. */
+.imagem-catalogo-sem-foto {
+    object-fit: contain;
+    border-radius: 0;
+}

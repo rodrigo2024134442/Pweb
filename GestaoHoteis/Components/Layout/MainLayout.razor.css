@@ -1,4 +1,4 @@
-﻿/* Estilos do MainLayout. Só se aplicam a este componente (isolamento de CSS). */
+/* Estilos do MainLayout. Só se aplicam a este componente (isolamento de CSS). */
 
 .page {
     position: relative;
@@ -10,15 +10,15 @@ main {
     flex: 1;
 }
 
-/* Coluna do menu: azul-escuro (no template era um gradiente azul-roxo). */
+/* Coluna do menu: preto, como o logótipo (no template era um gradiente azul-roxo). */
 .sidebar {
-    background-color: #12355b;
+    background-color: #0d0d0d;
 }
 
-/* Barra horizontal: azul muito claro (no template era cinzento). O conteúdo é o componente TopBar. */
+/* Barra horizontal: preta com a linha dourada, como a das apps (no template era cinzenta). O conteúdo é o componente TopBar. */
 .top-row {
-    background-color: #e3f0fb;
-    border-bottom: 1px solid #c9d8e6;
+    background-color: #0d0d0d;
+    border-bottom: 2px solid #d4af37;
     justify-content: flex-end;
     height: 3.5rem;
     display: flex;
@@ -30,11 +30,11 @@ main {
         white-space: nowrap;
         margin-left: 1.5rem;
         text-decoration: none;
-        color: #12355b;
+        color: #ffffff;
     }
 
     .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
+        color: #e8cf7a;
     }
 
     .top-row ::deep a:first-child {

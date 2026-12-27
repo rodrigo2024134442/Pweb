@@ -100,6 +100,25 @@ using (var scope = app.Services.CreateScope())
         // Sem esta verificação, a aplicação parava mais abaixo com um erro de SQL
         // ("Cannot open database", "Invalid column name") difícil de perceber.
         var context = services.GetRequiredService<ApplicationDbContext>();
+
+        // O LocalDB desliga-se quando ninguém o usa e, ao voltar a arrancar, às vezes falha
+        // à primeira ("Error occurred during LocalDB instance startup"). Em vez de parar logo,
+        // tenta-se ligar até 6 vezes, com 5 segundos entre tentativas.
+        for (var tentativa = 1; ; tentativa++)
+        {
+            try
+            {
+                await context.Database.OpenConnectionAsync();
+                await context.Database.CloseConnectionAsync();
+                break;
+            }
+            catch (Exception) when (tentativa < 6)
+            {
+                Console.WriteLine($"Base de dados ainda não responde (tentativa {tentativa} de 6). Nova tentativa em 5 segundos...");
+                await Task.Delay(TimeSpan.FromSeconds(5));
+            }
+        }
+
         var pendentes = await context.Database.GetPendingMigrationsAsync();
         if (pendentes.Any())
         {

@@ -1,0 +1,41 @@
+/* CSS isolado: só se aplica à Home. */
+
+/* O cabeçalho com o logótipo: preto, da largura do conteúdo, com a linha dourada da marca. */
+.home-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    padding: 1.5rem 1rem;
+    border-bottom: 3px solid var(--cor-destaque);
+    border-radius: 0.75rem;
+    background-color: var(--cor-primaria);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+    .home-cabecalho img {
+        width: 100%;
+        max-width: 30rem;            /* em ecrãs grandes não fica enorme */
+        height: auto;
+    }
+
+/* "Ver todos os alojamentos": aparece quando há um hotel ou uma categoria escolhidos. */
+.home-limpar {
+    margin-bottom: 0.5rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--cor-destaque);
+    border-radius: 1rem;
+    background-color: #fff;
+    color: var(--cor-texto);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+    .home-limpar:hover {
+        background-color: var(--cor-destaque);
+        color: #0d0d0d;
+    }
+
+@media (max-width: 640px) {
+    .home-cabecalho { padding: 1rem 0.75rem; margin-bottom: 0.75rem; }
+}

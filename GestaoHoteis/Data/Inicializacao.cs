@@ -129,12 +129,12 @@ public static class Inicializacao
         Categoria Cat(string nome, int ordem, string imagem) =>
             new() { Nome = nome, Ordem = ordem, UrlImagem = NomeSeExiste(imagem), Imagem = Le(imagem) };
 
-        var standard = Cat("Quarto Standard", 1, "quarto-standard.png");
-        var superior = Cat("Quarto Superior", 2, "quarto-superior.png");
-        var suite = Cat("Suite", 3, "suite.png");
-        var t0 = Cat("Apartamento T0", 4, "apartamento-t0.png");
-        var t1 = Cat("Apartamento T1", 5, "apartamento-t1.png");
-        var t2 = Cat("Apartamento T2", 6, "apartamento-t2.png");
+        var standard = Cat("Quarto Standard", 1, "quarto-standard.jpg");
+        var superior = Cat("Quarto Superior", 2, "quarto-superior.jpg");
+        var suite = Cat("Suite", 3, "suite.jpg");
+        var t0 = Cat("Apartamento T0", 4, "apartamento-t0.jpg");
+        var t1 = Cat("Apartamento T1", 5, "apartamento-t1.jpg");
+        var t2 = Cat("Apartamento T2", 6, "apartamento-t2.jpg");
         context.Categorias.AddRange(standard, superior, suite, t0, t1, t2);
 
         // ---------- Hotéis ----------
@@ -142,19 +142,19 @@ public static class Inicializacao
             new() { Nome = nome, Tipo = tipo, Estrelas = estrelas, Descricao = descricao, UrlImagem = NomeSeExiste(imagem), Imagem = Le(imagem), morada = morada };
 
         var lisboa = H("MyHotels Lisboa Avenida", TipoEstabelecimento.Hotel, 5,
-            "Hotel de luxo no coração de Lisboa, a dois passos da Avenida da Liberdade.", "hotel-lisboa.png",
+            "Hotel de luxo no coração de Lisboa, a dois passos da Avenida da Liberdade.", "hotel-lisboa.jpg",
             new Morada { Rua = "Avenida da Liberdade 200", Localidade = "Santo António", Cidade = "Lisboa", CodigoPostal = "1250-147", Pais = "Portugal" });
         var porto = H("MyHotels Porto Ribeira", TipoEstabelecimento.Hotel, 4,
-            "Quartos com vista para o rio Douro, junto à Ribeira.", "hotel-porto.png",
+            "Quartos com vista para o rio Douro, junto à Ribeira.", "hotel-porto.jpg",
             new Morada { Rua = "Cais da Ribeira 15", Localidade = "Ribeira", Cidade = "Porto", CodigoPostal = "4050-509", Pais = "Portugal" });
         var coimbra = H("MyHotels Coimbra Universidade", TipoEstabelecimento.Hotel, 4,
-            "A poucos minutos a pé da Universidade e do centro histórico.", "hotel-coimbra.png",
+            "A poucos minutos a pé da Universidade e do centro histórico.", "hotel-coimbra.jpg",
             new Morada { Rua = "Rua Larga 45", Localidade = "Alta", Cidade = "Coimbra", CodigoPostal = "3004-516", Pais = "Portugal" });
         var algarve = H("MyHotels Algarve Marina", TipoEstabelecimento.Aparthotel, 4,
-            "Apartamentos com cozinha, junto à marina e às praias do Algarve.", "hotel-algarve.png",
+            "Apartamentos com cozinha, junto à marina e às praias do Algarve.", "hotel-algarve.jpg",
             new Morada { Rua = "Avenida da Marina 8", Localidade = "Vilamoura", Cidade = "Loulé", CodigoPostal = "8125-401", Pais = "Portugal" });
         var madeira = H("MyHotels Madeira Atlântico", TipoEstabelecimento.Aparthotel, 5,
-            "Aparthotel com vista para o oceano, na zona balnear do Funchal.", "hotel-madeira.png",
+            "Aparthotel com vista para o oceano, na zona balnear do Funchal.", "hotel-madeira.jpg",
             new Morada { Rua = "Estrada Monumental 120", Localidade = "Lido", Cidade = "Funchal", CodigoPostal = "9000-100", Pais = "Portugal" });
         context.Hoteis.AddRange(lisboa, porto, coimbra, algarve, madeira);
 

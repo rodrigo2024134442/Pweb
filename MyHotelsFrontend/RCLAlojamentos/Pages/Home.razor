@@ -1,0 +1,114 @@
+@page "/"
+@* A Home das figuras do enunciado, com três frisos:
+     1. os hotéis (escolher um mostra os alojamentos dele);
+     2. as categorias (escolher uma mostra os alojamentos dela);
+     3. os alojamentos, filtrados pelos dois de cima.
+   Por baixo, "A nossa sugestão". Está na RCLAlojamentos, por isso é a MESMA página na Web e no MAUI.
+   Só a página fala com a API (pela interface); os componentes só recebem dados. *@
+@inject ICatalogoApi Catalogo
+
+<PageTitle>MyHotels</PageTitle>
+
+@* O cabeçalho: o logótipo, da largura do conteúdo. O h1 escondido é o título da página para leitores de ecrã. *@
+<header class="home-cabecalho">
+    <img src="@Recursos.Logotipo" alt="@Marca.Nome" />
+    <h1 class="visually-hidden">MyHotels: hotéis em Portugal</h1>
+</header>
+
+@if (erro is not null)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-3" role="alert">
+        <span class="flex-grow-1">@erro</span>
+        <button class="btn btn-outline-danger" @onclick="CarregarAsync">Tentar outra vez</button>
+    </div>
+}
+else if (alojamentos is null)
+{
+    <Carregando Texto="A procurar os hotéis..." />
+}
+else
+{
+    <Carrossel Itens="hoteis" Titulo="Hotéis">
+        <ItemTemplate Context="hotel">
+            @* Clicar escolhe o hotel; clicar outra vez no mesmo volta a mostrar todos. *@
+            <CartaoFriso Titulo="@hotel.Nome" Subtitulo="@hotel.Morada.Cidade" Imagem="hotel.Imagem"
+                         Selecionado="hotel.Id == hotelId" AoClicar="() => hotelId = hotelId == hotel.Id ? 0 : hotel.Id" />
+        </ItemTemplate>
+    </Carrossel>
+
+    <Carrossel Itens="categorias" Titulo="Categorias">
+        <ItemTemplate Context="categoria">
+            <CartaoFriso Titulo="@categoria.Nome" Imagem="categoria.Imagem"
+                         Selecionado="categoria.Id == categoriaId" AoClicar="() => categoriaId = categoriaId == categoria.Id ? 0 : categoria.Id" />
+        </ItemTemplate>
+    </Carrossel>
+
+    @if (hotelId != 0 || categoriaId != 0)
+    {
+        <button type="button" class="home-limpar" @onclick="() => { hotelId = 0; categoriaId = 0; }">✕ Ver todos os alojamentos</button>
+    }
+
+    @* @key: quando o filtro muda, o Blazor cria um carrossel novo, que começa no primeiro alojamento. *@
+    <Carrossel @key="(hotelId, categoriaId)" Itens="Visiveis" MostrarIndicadores="true" Titulo="@titulo">
+        <ItemTemplate Context="alojamento">
+            <CartaoAlojamento Alojamento="alojamento" />
+        </ItemTemplate>
+        <Vazio>
+            <p>Este hotel não tem alojamentos desta categoria.</p>
+        </Vazio>
+    </Carrossel>
+
+    @if (sugestao is not null)
+    {
+        <Sugestao Alojamento="sugestao" />
+    }
+}
+
+@code {
+    private List<HotelDto> hoteis = [];
+    private List<CategoriaDto> categorias = [];
+    private List<AlojamentoDto>? alojamentos;
+    private AlojamentoDto? sugestao;
+    private string? erro;
+
+    // O que está escolhido em cada friso. 0 é nenhum: mostram-se todos.
+    private int hotelId;
+    private int categoriaId;
+
+    // Os alojamentos já cá estão todos: filtrar é instantâneo, sem outro pedido à API.
+    private List<AlojamentoDto> Visiveis => alojamentos!
+        .Where(a => (hotelId == 0 || a.Hotel.Id == hotelId) && (categoriaId == 0 || a.Categoria.Id == categoriaId))
+        .ToList();
+
+    private string titulo =>
+        (categoriaId == 0 ? "Todos os alojamentos" : categorias.First(c => c.Id == categoriaId).Nome)
+        + (hotelId == 0 ? "" : $" · {hoteis.First(h => h.Id == hotelId).Nome}");
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        erro = null;
+        alojamentos = null;
+
+        // Os quatro pedidos ao mesmo tempo: arrancam todos, e só depois se espera por eles.
+        // (Um a seguir ao outro demorava a soma dos quatro tempos.)
+        var pedidoHoteis = Catalogo.ObterHoteisAsync();
+        var pedidoCategorias = Catalogo.ObterCategoriasAsync();
+        var pedidoAlojamentos = Catalogo.ObterAlojamentosAsync();
+        var pedidoDestaque = Catalogo.ObterDestaqueAsync();
+        await Task.WhenAll(pedidoHoteis, pedidoCategorias, pedidoAlojamentos, pedidoDestaque);
+
+        // A mensagem já vem em português, do catálogo MensagensErro.
+        erro = pedidoHoteis.Result.Mensagem ?? pedidoCategorias.Result.Mensagem ?? pedidoAlojamentos.Result.Mensagem;
+        if (erro is not null)
+            return;
+
+        hoteis = pedidoHoteis.Result.Dados!;
+        categorias = pedidoCategorias.Result.Dados!.OrderBy(c => c.Ordem).ToList();
+        alojamentos = pedidoAlojamentos.Result.Dados!;
+
+        // Sem alojamentos reserváveis a API responde 404: não há sugestão, e a página mostra-se na mesma.
+        sugestao = pedidoDestaque.Result.Dados;
+    }
+}
