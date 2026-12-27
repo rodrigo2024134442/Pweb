@@ -13,7 +13,7 @@ public static class AppConfig
     public const string ApiUrlLocal = "https://localhost:7046/";
 
     // Dev Tunnel: o URL do vosso túnel, SEM o /swagger e COM a / no fim
-    public const string ApiUrlTunel = "https://abcd1234-7046.uks1.devtunnels.ms/";
+    public const string ApiUrlTunel = "https://c9t351tm-7046.uks1.devtunnels.ms/";
 
     // O endereço que as apps usam (não mexer: muda com o UsarTunel)
     public static string ApiUrl => UsarTunel ? ApiUrlTunel : ApiUrlLocal;

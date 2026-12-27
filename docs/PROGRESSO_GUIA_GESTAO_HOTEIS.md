@@ -16,8 +16,8 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 
 | | |
 |---|---|
-| **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); **API feita e testada** (falta o Dev Tunnel, 3.b, e o Postman, 3.c); **frontend até à secção 10 feito e testado na Web**; a seguir: o MAUI (secção 11). Entrega: **28 de dezembro de 2026** |
-| **Próximo passo** | Marco: secção 11 do frontend (MAUI); Rodrigo: Dev Tunnel da API (3.b) |
+| **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); **API feita e testada** (falta o Postman, 3.c; o Dev Tunnel está feito); **frontend até à secção 10 feito e testado na Web**; a seguir: o MAUI (secção 11). Entrega: **28 de dezembro de 2026** |
+| **Próximo passo** | Marco: secção 11 do frontend (MAUI); Rodrigo: relatório e testes finais |
 | **Última atualização** | 2026-12-27 (frontend, secções 6 a 10; sessão 09) |
 | **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), criada e com os dados de exemplo |
 | **Projeto criado para** | SQL Server LocalDB (a pasta `Data/Migrations` do template fica) |
@@ -180,7 +180,7 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 | 2.k | 4 Controllers | `Controllers/*` | ✅ | Claude | 2026-12-25 | |
 | 2.l | Compilar e executar | | ✅ | Rodrigo | 2026-12-25 | Compila com 0 erros e 0 avisos e arranca com a `MyHotelsPWeb` |
 | 3.a | Roteiro de testes no Swagger (34 pedidos: leitura, criar, alterar, apagar) | | ✅ | Rodrigo, com o Claude | 2026-12-25 | Os 34 pedidos dão o esperado (o 34, PATCH, feito por fetch e não no Postman); os registos de teste foram apagados |
-| 3.b | Dev Tunnel persistente e público | | ⬜ | Rodrigo | | Cada um cria o seu; desligar quando não for preciso (sem login, o CRUD está aberto) |
+| 3.b | Dev Tunnel persistente e público | | ✅ | Rodrigo | 2026-12-27 | Túnel `DevTunnelMyHotels` na conta do Rodrigo; o endereço da API está no `ApiUrlTunel` do `AppConfig` do frontend. `GET /api/hoteis` pelo túnel dá os 5 hotéis. Escolher "Nenhum túnel" quando não for preciso |
 | 3.c | Coleção do Postman (local e túnel) | | ⬜ | | | |
 | 4.a–4.b | Ler como funcionam os tokens; pacote JwtBearer 8.0.31; secção `Jwt` | `RESTfulAPI.csproj`, `appsettings.json` | ✅ | Claude | 2026-12-25 | |
 | 4.c | Opções, chaves RSA, claims, perfis, cadeado do Swagger | `Autenticacao/*` (6) | ✅ | Claude | 2026-12-25 | A pasta `Chaves` não vai para o Git (cria o seu `.gitignore`) |
