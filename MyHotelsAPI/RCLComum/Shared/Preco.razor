@@ -1,0 +1,8 @@
+﻿@* O preço por noite, à portuguesa: "114,00 €/noite".
+   Uso: <Preco Valor="alojamento.Preco" /> *@
+
+<span class="preco">@Formatos.Euros(Valor)/noite</span>
+
+@code {
+    [Parameter] public decimal Valor { get; set; }
+}

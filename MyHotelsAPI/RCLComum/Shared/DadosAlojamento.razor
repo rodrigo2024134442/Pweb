@@ -1,0 +1,23 @@
+﻿@* As características de um alojamento. Usado no modal do ⓘ e na página do alojamento. *@
+
+<dl class="dados">
+    <dt>Preço</dt>
+    <dd><Preco Valor="Alojamento.Preco" /></dd>
+    <dt>Hotel</dt>
+    <dd>@Alojamento.Hotel.Nome <Estrelas Numero="Alojamento.Estrelas" /></dd>
+    <dt>Cidade</dt>
+    <dd>@Alojamento.Cidade</dd>
+    <dt>Categoria</dt>
+    <dd>@Alojamento.Categoria.Nome</dd>
+    <dt>Capacidade</dt>
+    <dd>@Formatos.Conta(Alojamento.Capacidade, "hóspede", "hóspedes")</dd>
+    @if (!Alojamento.ParaReserva)
+    {
+        <dt>Reservas</dt>
+        <dd>De momento, só para consulta.</dd>
+    }
+</dl>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+}

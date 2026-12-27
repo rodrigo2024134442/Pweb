@@ -1,0 +1,146 @@
+﻿@page "/reservas/{Id:int}"
+@* Uma reserva do cliente: os alojamentos, o total, o estado e o pagamento (simulado).
+   O botão Pagar aparece conforme o que a API diz (PodePagar): a regra está num só sítio.
+   Se o endereço tiver o Id de uma reserva de outro cliente, a API responde 404. *@
+@attribute [Authorize]
+@inject IReservasApi ReservasApi
+@inject INotificacoes Notificacoes
+
+<PageTitle>Reserva @Id · MyHotels</PageTitle>
+
+<Voltar Href="reservas" Texto="As minhas reservas" />
+
+@if (reserva is null && erro is not null)
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
+else if (reserva is null)
+{
+    <Carregando Texto="A carregar a reserva..." />
+}
+else
+{
+    <h1>Reserva @reserva.Id <EtiquetaEstado Estado="@reserva.Estado" /></h1>
+
+    @if (Nova)
+    {
+        <div class="alert alert-success" role="status">A tua reserva foi criada. Falta o hotel confirmá-la.</div>
+    }
+    @if (reserva.MotivoRejeicao is not null)
+    {
+        <div class="alert alert-warning" role="status">Motivo da rejeição: @reserva.MotivoRejeicao</div>
+    }
+
+    <section class="caixa">
+        <h2 class="h5">@reserva.Hotel.Nome, @reserva.Cidade</h2>
+        <p>
+            De @Formatos.Dia(reserva.DataEntrada) a @Formatos.Dia(reserva.DataSaida)
+            (@Formatos.Conta(reserva.Noites, "noite", "noites")), @Formatos.Conta(reserva.NumHospedes, "hóspede", "hóspedes")
+        </p>
+        @if (reserva.Observacoes is not null)
+        {
+            <p class="text-muted">@reserva.Observacoes</p>
+        }
+
+        <table class="table">
+            <thead>
+                <tr><th>Alojamento</th><th class="text-end">Preço/noite</th><th class="text-end">Unid.</th><th class="text-end">Subtotal</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in reserva.Itens)
+                {
+                    <tr>
+                        <td>@item.Nome</td>
+                        <td class="text-end">@Formatos.Euros(item.PrecoNoite)</td>
+                        <td class="text-end">@item.Quantidade</td>
+                        <td class="text-end">@Formatos.Euros(item.Subtotal)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold"><td colspan="3">Total</td><td class="text-end">@Formatos.Euros(reserva.Total)</td></tr>
+            </tfoot>
+        </table>
+
+        <h2 class="h5">Pagamento</h2>
+        @if (reserva.Pagamento?.DataPagamento is DateTime pago)
+        {
+            <p class="mb-0">
+                @reserva.Pagamento.Estado: @Formatos.Euros(reserva.Pagamento.Valor) por @reserva.Pagamento.Metodo, a @Formatos.Quando(pago)
+                <code class="d-block">@reserva.Pagamento.Referencia</code>
+            </p>
+        }
+        else if (!reserva.PodePagar)
+        {
+            <p class="mb-0">Esta reserva não foi paga.</p>
+        }
+
+        @if (reserva.PodePagar)
+        {
+            @* Simulado: escolhe-se só o método, não se pedem dados de cartões. *@
+            <div class="d-flex flex-wrap gap-2">
+                <select class="form-select w-auto" aria-label="Método de pagamento" @bind="metodo" disabled="@aPagar">
+                    <option>MB Way</option>
+                    <option>Cartão</option>
+                    <option>Transferência</option>
+                </select>
+                <button type="button" class="btn btn-primary" disabled="@aPagar" @onclick="PagarAsync">
+                    @(aPagar ? "A processar o pagamento..." : $"Pagar {Formatos.Euros(reserva.Total)}")
+                </button>
+            </div>
+            <p class="small text-muted mt-2 mb-0">Pagamento simulado: não se cobra nada.</p>
+        }
+
+        @if (erro is not null)
+        {
+            <div class="alert alert-danger mt-3 mb-0" role="alert">@erro</div>
+        }
+        @if (reserva.DocumentoEnviadoEm is DateTime enviado)
+        {
+            <p class="mt-3 mb-0">O hotel enviou o documento da reserva a @Formatos.Quando(enviado).</p>
+        }
+    </section>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    // true quando se chega aqui logo depois de reservar (/reservas/12?nova=true).
+    [SupplyParameterFromQuery(Name = "nova")] public bool Nova { get; set; }
+
+    private ReservaDto? reserva;
+    private string? erro;
+    private string metodo = "MB Way";
+    private bool aPagar;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var resultado = await ReservasApi.ObterAsync(Id);
+        reserva = resultado.Dados;
+        erro = resultado.Mensagem;
+    }
+
+    private async Task PagarAsync()
+    {
+        if (aPagar)
+            return;
+        aPagar = true;
+        erro = null;
+
+        var resultado = await ReservasApi.PagarAsync(Id, metodo);
+        aPagar = false;
+        if (resultado.Sucesso)
+        {
+            reserva = resultado.Dados;
+            Notificacoes.Sucesso("Pagamento recebido.");
+            return;
+        }
+
+        // Por exemplo, o hotel rejeitou a reserva entretanto: mostra o motivo e o estado de agora.
+        var mensagem = resultado.Mensagem;
+        var atual = await ReservasApi.ObterAsync(Id);
+        if (atual.Sucesso)
+            reserva = atual.Dados;
+        erro = mensagem;
+    }
+}

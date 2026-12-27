@@ -1,0 +1,98 @@
+﻿@page "/alojamento/{Id:int}"
+@* A página de um alojamento: a imagem grande, as características, a disponibilidade nas datas escolhidas,
+   e os botões de favorito e de carrinho (os mesmos dos cartões).
+   As datas são as do carrinho: mudá-las aqui muda-as lá. *@
+@inject ICatalogoApi Catalogo
+@inject ICarrinhoEstado Carrinho
+
+<PageTitle>@(alojamento?.Nome ?? "Alojamento") · MyHotels</PageTitle>
+
+<Voltar />
+
+@if (erro is not null)
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
+else if (alojamento is null)
+{
+    <Carregando />
+}
+else
+{
+    <article class="alojamento">
+        <div class="alojamento-imagem">
+            <ImagemCatalogo Imagem="alojamento.Imagem" Alt="@alojamento.Nome" />
+        </div>
+
+        <div>
+            <h1>@alojamento.Nome</h1>
+            <p>@alojamento.Descricao</p>
+            <DadosAlojamento Alojamento="alojamento" />
+
+            @if (alojamento.ParaReserva)
+            {
+                <div class="alojamento-datas">
+                    <EscolherEstadia AoMudar="VerDisponibilidadeAsync" />
+                    @if (erroDisponibilidade is not null)
+                    {
+                        <p class="text-danger mb-0" role="alert">@erroDisponibilidade</p>
+                    }
+                    else if (disponibilidade is { UnidadesLivres: 0 })
+                    {
+                        <p class="text-danger fw-bold mb-0">Esgotado nestas datas.</p>
+                    }
+                    else if (disponibilidade is not null)
+                    {
+                        <p class="mb-0">
+                            <strong>@Formatos.Conta(disponibilidade.UnidadesLivres, "unidade livre", "unidades livres")</strong>
+                            · @Formatos.Euros(disponibilidade.PrecoTotalUmaUnidade) por @Formatos.Conta(disponibilidade.Noites, "noite", "noites")
+                        </p>
+                    }
+                </div>
+            }
+
+            <div class="alojamento-botoes">
+                <BotaoFavorito Alojamento="alojamento" />
+                <BotaoCarrinho Alojamento="alojamento" />
+            </div>
+        </div>
+    </article>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private AlojamentoDto? alojamento;
+    private DisponibilidadeDto? disponibilidade;
+    private string? erro;
+    private string? erroDisponibilidade;
+
+    // OnParametersSetAsync e não OnInitializedAsync: de um alojamento para outro,
+    // o Blazor reutiliza a página e só muda o Id.
+    protected override async Task OnParametersSetAsync()
+    {
+        alojamento = null;
+        disponibilidade = null;
+        erro = null;
+
+        var resultado = await Catalogo.ObterAlojamentoAsync(Id);
+        if (!resultado.Sucesso)
+        {
+            erro = resultado.Mensagem;   // por exemplo: "Este alojamento já não existe."
+            return;
+        }
+        alojamento = resultado.Dados;
+        await Carrinho.CarregarAsync();
+        await VerDisponibilidadeAsync();
+    }
+
+    private async Task VerDisponibilidadeAsync()
+    {
+        if (!alojamento!.ParaReserva)
+            return;
+
+        var resultado = await Catalogo.ObterDisponibilidadeAsync(Id, Carrinho.Entrada, Carrinho.Saida);
+        disponibilidade = resultado.Dados;
+        erroDisponibilidade = resultado.Mensagem;
+    }
+}

@@ -1,0 +1,26 @@
+﻿@* Um cartão dos dois frisos de cima (hotéis e categorias): azul, com o nome, a imagem e a lupa vermelha no canto,
+   como nas figuras do enunciado. Serve para os dois, por isso recebe textos e não um HotelDto ou um CategoriaDto.
+   É um componente "de apresentação": não fala com a API. Clicar avisa a Home, que filtra os alojamentos. *@
+
+<button type="button" class="cartao-friso @(Selecionado ? "selecionado" : "")" aria-pressed="@(Selecionado ? "true" : "false")" @onclick="AoClicar">
+    <span class="cartao-friso-titulo">@Titulo</span>
+    <span class="cartao-friso-imagem">
+        <ImagemCatalogo Imagem="Imagem" Alt="" PorOmissao="@PorOmissao" />
+    </span>
+    @if (Subtitulo is not null)
+    {
+        <span class="cartao-friso-subtitulo">@Subtitulo</span>
+    }
+    <span class="cartao-friso-lupa"><Icone Nome="lupa" Tamanho="16" Titulo="Ver os alojamentos" /></span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string? Subtitulo { get; set; }
+    [Parameter] public byte[]? Imagem { get; set; }
+    [Parameter] public string PorOmissao { get; set; } = Recursos.SemImagem;
+
+    // O cartão escolhido fica com um contorno laranja.
+    [Parameter] public bool Selecionado { get; set; }
+    [Parameter] public EventCallback AoClicar { get; set; }
+}

@@ -1,0 +1,54 @@
+﻿@page "/favoritos"
+@* Os alojamentos marcados com ♥. Os ids estão no dispositivo; os dados (preço, imagem) vêm da API. *@
+@implements IDisposable
+@inject ICatalogoApi Catalogo
+@inject IFavoritosEstado Estado
+
+<PageTitle>Favoritos · MyHotels</PageTitle>
+
+<Voltar />
+<h1>Favoritos</h1>
+
+@if (erro is not null)
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
+else if (alojamentos is null)
+{
+    <Carregando />
+}
+else if (Marcados.Count == 0)
+{
+    <p>Ainda não tens favoritos. Carrega no ♡ de um alojamento para o guardares aqui.</p>
+}
+else
+{
+    <div class="grelha">
+        @foreach (var alojamento in Marcados)
+        {
+            <CartaoAlojamento @key="alojamento.Id" Alojamento="alojamento" />
+        }
+    </div>
+}
+
+@code {
+    private List<AlojamentoDto>? alojamentos;
+    private string? erro;
+
+    private List<AlojamentoDto> Marcados => alojamentos!.Where(a => Estado.EFavorito(a.Id)).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Tirar um favorito nesta página faz o cartão desaparecer logo.
+        Estado.Mudou += Atualizar;
+        await Estado.CarregarAsync();
+
+        var resultado = await Catalogo.ObterAlojamentosAsync();
+        alojamentos = resultado.Dados;
+        erro = resultado.Mensagem;
+    }
+
+    private void Atualizar() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Estado.Mudou -= Atualizar;
+}

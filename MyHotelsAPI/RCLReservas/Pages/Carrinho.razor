@@ -1,0 +1,128 @@
+﻿@page "/carrinho"
+@* O carrinho: as datas, os hóspedes e cada alojamento com a quantidade e o subtotal.
+   Os preços e as unidades livres vêm sempre frescos da API. Um visitante faz tudo isto sem conta:
+   só precisa de entrar para finalizar (regra do enunciado). *@
+@* "Estado" e não "Carrinho": a página já se chama Carrinho (o nome do ficheiro). *@
+@inject ICarrinhoEstado Estado
+@inject INotificacoes Notificacoes
+
+<PageTitle>Carrinho · MyHotels</PageTitle>
+
+<Voltar Texto="Ver mais alojamentos" />
+<h1>Carrinho</h1>
+
+@if (erro is not null)
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
+else if (detalhe is null)
+{
+    <Carregando Texto="A carregar o carrinho..." />
+}
+else if (detalhe.Itens.Count == 0)
+{
+    <p>O carrinho está vazio. <a href="">Ver os alojamentos</a></p>
+}
+else
+{
+    <h2 class="h5">@Estado.Hotel!.Nome</h2>
+    <EscolherEstadia AoMudar="CarregarAsync" />
+
+    <div class="carrinho">
+        @foreach (var item in detalhe.Itens)
+        {
+            <div class="carrinho-linha" @key="item.Alojamento.Id">
+                <a class="carrinho-imagem" href="alojamento/@item.Alojamento.Id">
+                    <ImagemCatalogo Imagem="item.Alojamento.Imagem" Alt="@item.Alojamento.Nome" />
+                </a>
+                <div class="carrinho-nome">
+                    <strong>@item.Alojamento.Nome</strong>
+                    <Preco Valor="item.Alojamento.Preco" />
+                    @if (!item.Disponivel)
+                    {
+                        <span class="text-danger fw-bold">
+                            @(item.Livres == 0 ? "Esgotado nestas datas" : $"Só há {item.Livres} nestas datas")
+                        </span>
+                    }
+                </div>
+                <SeletorQuantidade Valor="item.Quantidade" Maximo="item.Alojamento.Unidades"
+                                   ValorChanged="q => MudarQuantidadeAsync(item.Alojamento, q)" />
+                <span class="carrinho-subtotal">@Formatos.Euros(item.Subtotal)</span>
+                <button type="button" class="botao-redondo" title="Remover" @onclick="() => aRemover = item.Alojamento">
+                    <Icone Nome="lixo" Titulo="Remover" />
+                </button>
+            </div>
+        }
+
+        <div class="carrinho-total">
+            <span>Total por @Formatos.Conta(Estado.Noites, "noite", "noites")</span>
+            <strong>@Formatos.Euros(detalhe.Total)</strong>
+        </div>
+    </div>
+
+    @if (Estado.Hospedes > detalhe.Capacidade)
+    {
+        <div class="alert alert-warning" role="alert">
+            Os alojamentos escolhidos levam @detalhe.Capacidade hóspedes, e são @Estado.Hospedes. Junta mais uma unidade ou reduz os hóspedes.
+        </div>
+    }
+    else if (!detalhe.TudoDisponivel)
+    {
+        <div class="alert alert-warning" role="alert">Não há unidades livres que cheguem. Muda as datas ou as quantidades.</div>
+    }
+    else
+    {
+        <p class="text-end">
+            <AuthorizeView>
+                <Authorized>
+                    <a class="btn btn-primary" href="reservas/nova">Finalizar reserva</a>
+                </Authorized>
+                <NotAuthorized>
+                    @* Depois de entrar, volta aqui: o carrinho está guardado no dispositivo. *@
+                    <a class="btn btn-primary" href="conta/entrar?voltar=carrinho">Entrar para finalizar</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </p>
+    }
+}
+
+<ModalConfirmacao Aberto="aRemover is not null" Titulo="Remover do carrinho"
+                  Mensagem="@($"Tirar {aRemover?.Nome} do carrinho?")" TextoConfirmar="Remover"
+                  AoConfirmar="RemoverAsync" AoCancelar="() => aRemover = null" />
+
+@code {
+    private CarrinhoDetalhe? detalhe;
+    private string? erro;
+
+    // O alojamento que o cliente quer remover (o modal de confirmação abre enquanto não for null).
+    private AlojamentoDto? aRemover;
+
+    protected override Task OnInitializedAsync() => CarregarAsync();
+
+    private async Task CarregarAsync()
+    {
+        var resultado = await Estado.ObterDetalheAsync();
+        erro = resultado.Mensagem;
+        detalhe = resultado.Dados;
+
+        foreach (var aviso in detalhe?.Avisos ?? [])
+            Notificacoes.Aviso(aviso);
+    }
+
+    private async Task MudarQuantidadeAsync(AlojamentoDto alojamento, int quantidade)
+    {
+        var resultado = await Estado.DefinirAsync(alojamento, quantidade);
+        if (!resultado.Sucesso)
+            Notificacoes.Erro(resultado.Mensagem!);
+        await CarregarAsync();
+    }
+
+    private async Task RemoverAsync()
+    {
+        var alojamento = aRemover!;
+        aRemover = null;
+        await Estado.RemoverAsync(alojamento.Id);
+        Notificacoes.Info($"{alojamento.Nome} saiu do carrinho.");
+        await CarregarAsync();
+    }
+}

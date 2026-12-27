@@ -16,9 +16,9 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 
 | | |
 |---|---|
-| **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); **API feita e testada** (falta o Dev Tunnel, 3.b, e o Postman, 3.c); a seguir: o **frontend**. Entrega: **28 de dezembro de 2026** |
-| **Próximo passo** | Marco: rever as secções 1 a 5 do frontend e fazer commit; Rodrigo: secções 6 a 10 depois do pull |
-| **Última atualização** | 2026-12-26 (frontend, secções 1 a 5; sessão 08) |
+| **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); **API feita e testada** (falta o Dev Tunnel, 3.b, e o Postman, 3.c); **frontend até à secção 10 feito e testado na Web**; a seguir: o MAUI (secção 11). Entrega: **28 de dezembro de 2026** |
+| **Próximo passo** | Marco: secção 11 do frontend (MAUI); Rodrigo: Dev Tunnel da API (3.b) |
+| **Última atualização** | 2026-12-27 (frontend, secções 6 a 10; sessão 09) |
 | **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), criada e com os dados de exemplo |
 | **Projeto criado para** | SQL Server LocalDB (a pasta `Data/Migrations` do template fica) |
 
@@ -32,7 +32,7 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 - [x] O **NIF** fica no `ApplicationUser` (decidido a 2026-12-12, Marco): já está no código desde o 2.3, como na ficha 5, e a ficha 8 também o mantém na tabela de utilizadores.
 - [x] Decisões da **versão 2 do enunciado** (2026-11-25, Marco): sai o que a V2 não pede (modos de disponibilização, preço base + percentagem); a API segue a ficha 6 (CRUD); duas soluções (`MyHotels` e `MyHotelsAPI`, com o frontend). Ver a sessão 03.
 - [ ] Contar ao colega as decisões da V2 e a nova organização em duas soluções.
-- [ ] Divisão do resto do trabalho proposta pelo Rodrigo (2026-12-25), **por confirmar com o Marco**: Rodrigo fica com a API, o frontend das secções 6 a 10, o relatório e o PDF; o Marco com o frontend das secções 1 a 5 e 11, os testes da Gestão (secção 10), a base de dados e o ZIP.
+- [x] Divisão do resto do trabalho proposta pelo Rodrigo (2026-12-25), **aceite pelo Marco a 2026-12-26**: Rodrigo fica com a API, o frontend das secções 6 a 10, o relatório e o PDF; o Marco com o frontend das secções 1 a 5 e 11, os testes da Gestão (secção 10), a base de dados e o ZIP.
 - [ ] A API arranca em `https://localhost:7046` (porta do `launchSettings.json`, que vai no Git): é a que o frontend usa no `AppConfig` (passo 4.e), ou o endereço do túnel.
 - [ ] **Reler o porquê de cada entidade** (guia: secção 2.1 e blocos "Porquê" das secções 2.2 e 2.3), a pensar na defesa.
 
@@ -209,13 +209,13 @@ Resumo da ficha 5, secção E.11, aplicado a este projeto:
 | 4.l | `EstadoApi` (teste de ligação à API) | `RCLAPI/EstadoApi.razor` | ✅ | Claude | 2026-12-26 | |
 | 4.m | Ícone e ecrã de arranque do MAUI com o logótipo | `Resources/AppIcon/appiconfg.svg`, `Resources/Splash/splash.svg`, `MyHotelsMAUI.csproj` | ✅ | Claude | 2026-12-26 | Cor `#12355B` |
 | 5.a–5.c | Correr: Web, Windows, Android (com túnel), tudo ao mesmo tempo | | ✅ | Claude | 2026-12-26 | Web: estilos, logótipo, "200 OK em https://localhost:7046/api/hoteis", F5 em `/alojamentos` sem 404. MAUI: compila (Windows e Android); não foi aberto |
-| 6.a–6.f | Apagar o provisório; pacotes; ícones do `Ficha8_Recursos.zip`; `app.css` | | ⬜ | | | Até ao 10.f as apps não compilam: compilar só a biblioteca |
-| 7.a–7.e | DTOs, serviços, favoritos, carrinho e sessão | `RCLAPI/*` | ⬜ | | | |
-| 8.a–8.e | Componentes, barra de topo, página Registar | `RCLComum/*` | ⬜ | | | |
-| 9.a–9.b | Home, Alojamento, Favoritos; Carrinho, NovaReserva, MinhasReservas, DetalheReserva | `RCLAlojamentos/*`, `RCLReservas/*` | ⬜ | | | |
-| 10.a–10.f | App Web: sessão com cookie, Entrar, `Program.cs` | `MyHotelsBlazor/*` | ⬜ | | | |
+| 6.a–6.f | Apagar o provisório; pacotes; ícones do `Ficha8_Recursos.zip`; `app.css` | | ✅ | Rodrigo, com o Claude | 2026-12-27 | Os ícones não vieram do zip (não o tínhamos): foram desenhados de novo, com os mesmos nomes. Até ao 11 o MAUI não compila |
+| 7.a–7.e | DTOs, serviços, favoritos, carrinho e sessão | `RCLAPI/*` | ✅ | Claude | 2026-12-27 | Copiado do guia |
+| 8.a–8.e | Componentes, barra de topo, página Registar | `RCLComum/*` | ✅ | Claude | 2026-12-27 | Copiado do guia |
+| 9.a–9.b | Home, Alojamento, Favoritos; Carrinho, NovaReserva, MinhasReservas, DetalheReserva | `RCLAlojamentos/*`, `RCLReservas/*` | ✅ | Claude | 2026-12-27 | Copiado do guia |
+| 10.a–10.f | App Web: sessão com cookie, Entrar, `Program.cs` | `MyHotelsBlazor/*` | ✅ | Rodrigo, com o Claude | 2026-12-27 | Compila (5 projetos, 0 falhas) e arranca com a API |
 | 11.a–11.c | App MAUI: sessão no SecureStorage, Entrar, `MauiProgram.cs` | `MyHotelsMAUI/*` | ⬜ | | | |
-| 12.a–12.b | Roteiro do cliente (18 passos); comparar com as figuras do enunciado | | ⬜ | | | Interface muito diferente = reprovação |
+| 12.a–12.b | Roteiro do cliente (18 passos); comparar com as figuras do enunciado | | 🟡 | Rodrigo, com o Claude | 2026-12-27 | Web: os 18 passos passam e a Home bate com as figuras. Falta o MAUI (depois da secção 11) e ver em ecrã de telemóvel. Interface muito diferente = reprovação |
 
 ## Depois destes guias
 

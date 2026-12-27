@@ -1,0 +1,87 @@
+﻿@* A barra de topo, igual na Web e no MAUI (por isso vive na RCLComum). Como nas figuras do enunciado:
+   a marca à esquerda, o carrinho, os favoritos e a localização ao centro, e a conta à direita.
+   No telemóvel só se veem os ícones (os textos escondem-se no CSS).
+   Os contadores atualizam-se sozinhos: a barra ouve o evento Mudou dos dois estados.
+   O TopBar não sabe como cada app guarda a sessão (cookie na Web, SecureStorage no MAUI):
+   o <AuthorizeView> pergunta "há alguém?", e o Sair é pedido à ISessaoUtilizador, que cada app implementa. *@
+@implements IDisposable
+@inject ICarrinhoEstado Carrinho
+@inject IFavoritosEstado Favoritos
+@inject ISessaoUtilizador Sessao
+
+<header class="topbar">
+    @* 1. A marca: volta à Home. *@
+    <a class="topbar-marca" href="">
+        <img src="@Recursos.Logotipo" alt="@Marca.Nome" />
+    </a>
+
+    @* 2. Ao centro: carrinho e favoritos, com contador, e a localização. *@
+    <nav class="topbar-grupo topbar-centro">
+        <a class="topbar-acao" href="carrinho">
+            <Icone Nome="carrinho" Titulo="Carrinho" />
+            <span class="topbar-texto">Carrinho</span>
+            @if (Carrinho.Total > 0)
+            {
+                <span class="topbar-contador">@Carrinho.Total</span>
+            }
+        </a>
+        <a class="topbar-acao" href="favoritos">
+            <Icone Nome="coracao" Titulo="Favoritos" />
+            <span class="topbar-texto">Favoritos</span>
+            @if (Favoritos.Total > 0)
+            {
+                <span class="topbar-contador">@Favoritos.Total</span>
+            }
+        </a>
+        <span class="topbar-local">
+            <Icone Nome="localizacao" Tamanho="18" />
+            @Marca.Localizacao
+        </span>
+    </nav>
+
+    @* 3. A conta. <AuthorizeView> mostra <Authorized> a quem tem sessão e <NotAuthorized> a quem não tem.
+       Lá dentro, "context.User" é o utilizador (o nome vem das claims). *@
+    <nav class="topbar-grupo">
+        <AuthorizeView>
+            <Authorized>
+                <a class="topbar-acao" href="reservas" title="As minhas reservas">
+                    <Icone Nome="reservas" Tamanho="20" Titulo="As minhas reservas" />
+                    <span class="topbar-texto">Reservas</span>
+                </a>
+                <span class="topbar-ola">Olá, @Identidade.PrimeiroNome(context.User)</span>
+                <button type="button" class="topbar-acao" @onclick="Sessao.SairAsync">
+                    <Icone Nome="sair" Tamanho="20" Titulo="Sair" />
+                    <span class="topbar-texto">Sair</span>
+                </button>
+            </Authorized>
+            <NotAuthorized>
+                <a class="topbar-acao" href="conta/registar">
+                    <Icone Nome="registar" Tamanho="20" Titulo="Registar" />
+                    <span class="topbar-texto">Registar</span>
+                </a>
+                <a class="topbar-acao" href="conta/entrar">
+                    <Icone Nome="entrar" Tamanho="20" Titulo="Entrar" />
+                    <span class="topbar-texto">Entrar</span>
+                </a>
+            </NotAuthorized>
+        </AuthorizeView>
+    </nav>
+</header>
+
+@code {
+    // No arranque: começa a ouvir e lê o que estava guardado no dispositivo.
+    protected override async Task OnInitializedAsync()
+    {
+        Carrinho.Mudou += Atualizar;
+        Favoritos.Mudou += Atualizar;
+        await Task.WhenAll(Carrinho.CarregarAsync(), Favoritos.CarregarAsync());
+    }
+
+    private void Atualizar() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Carrinho.Mudou -= Atualizar;
+        Favoritos.Mudou -= Atualizar;
+    }
+}

@@ -1,0 +1,16 @@
+﻿@* O estado de uma reserva, com uma cor. Uso: <EtiquetaEstado Estado="@reserva.Estado" /> *@
+
+<span class="badge @cor">@Estado</span>
+
+@code {
+    [Parameter, EditorRequired] public string Estado { get; set; } = "";
+
+    // As cores são as do Bootstrap.
+    private string cor => Estado switch
+    {
+        "Confirmada" => "bg-success",
+        "Rejeitada" => "bg-danger",
+        "Cancelada" => "bg-secondary",
+        _ => "bg-warning text-dark"
+    };
+}

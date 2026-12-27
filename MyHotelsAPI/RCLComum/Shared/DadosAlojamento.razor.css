@@ -1,0 +1,9 @@
+.dados {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+    margin: 0;
+}
+
+    .dados dt { font-weight: 600; }
+    .dados dd { margin: 0; }

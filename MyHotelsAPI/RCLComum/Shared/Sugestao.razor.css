@@ -1,0 +1,45 @@
+.sugestao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.sugestao-imagem {
+    flex: 0 0 14rem;
+    height: 9rem;
+}
+
+.sugestao-texto {
+    margin: 0;
+    /* A primeira letra desta lista que existir no dispositivo (Windows, Android, iPhone). */
+    font-family: 'Segoe Script', 'Dancing Script', 'Snell Roundhand', cursive;
+    font-size: 1.7rem;
+    font-style: italic;
+}
+
+.sugestao-titulo {
+    margin-right: 0.5rem;
+    color: var(--cor-destaque);
+}
+
+.sugestao-texto a {
+    color: var(--cor-titulo);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.sugestao-texto small {
+    display: block;
+    font-family: var(--letra);
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 400;
+}
+
+@media (max-width: 640px) {
+    .sugestao { gap: 0.75rem; }
+    .sugestao-imagem { flex-basis: 8rem; height: 6rem; }
+    .sugestao-texto { font-size: 1.1rem; }
+}

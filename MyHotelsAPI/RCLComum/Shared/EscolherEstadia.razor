@@ -1,0 +1,64 @@
+﻿@* As datas e os hóspedes da reserva. Lê e escreve no ICarrinhoEstado: são as mesmas em toda a app.
+   Usado na página do alojamento e no carrinho.
+   Uso: <EscolherEstadia AoMudar="CarregarAsync" /> (AoMudar corre depois de as datas ficarem guardadas) *@
+@inject ICarrinhoEstado Carrinho
+
+<div class="estadia">
+    <div>
+        <label class="form-label" for="entrada">Entrada</label>
+        <input id="entrada" type="date" class="form-control" min="@Iso(DateOnly.FromDateTime(DateTime.Today))"
+               @bind="entrada" @bind:after="EntradaMudouAsync" />
+    </div>
+    <div>
+        <label class="form-label" for="saida">Saída</label>
+        <input id="saida" type="date" class="form-control" min="@Iso(entrada.AddDays(1))"
+               @bind="saida" @bind:after="GuardarAsync" />
+    </div>
+    <div>
+        <label class="form-label" for="hospedes">Hóspedes</label>
+        <input id="hospedes" type="number" class="form-control" min="1" max="100"
+               @bind="hospedes" @bind:after="GuardarAsync" />
+    </div>
+</div>
+@if (erro is not null)
+{
+    <p class="text-danger" role="alert">@erro</p>
+}
+
+@code {
+    [Parameter] public EventCallback AoMudar { get; set; }
+
+    private DateOnly entrada;
+    private DateOnly saida;
+    private int hospedes;
+    private string? erro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Um valor inicial, para as caixas não aparecerem com 01/01/0001 enquanto se lê o dispositivo.
+        LerDoCarrinho();
+        await Carrinho.CarregarAsync();
+        LerDoCarrinho();
+    }
+
+    private void LerDoCarrinho() => (entrada, saida, hospedes) = (Carrinho.Entrada, Carrinho.Saida, Carrinho.Hospedes);
+
+    // A entrada passou para depois da saída: mantém o número de noites que estava escolhido.
+    private Task EntradaMudouAsync()
+    {
+        if (saida <= entrada && entrada > DateOnly.MinValue)
+            saida = entrada.AddDays(Carrinho.Noites);
+        return GuardarAsync();
+    }
+
+    private async Task GuardarAsync()
+    {
+        var resultado = await Carrinho.MudarEstadiaAsync(entrada, saida, hospedes);
+        erro = resultado.Mensagem;
+        if (resultado.Sucesso)
+            await AoMudar.InvokeAsync();
+    }
+
+    // O atributo min de um <input type="date"> é sempre AAAA-MM-DD.
+    private static string Iso(DateOnly data) => data.ToString("yyyy-MM-dd");
+}

@@ -1,0 +1,26 @@
+.reservas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Cada reserva é uma linha clicável, com quatro colunas. */
+.reservas-linha {
+    display: grid;
+    grid-template-columns: 2fr 1.4fr 1.2fr 7rem;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background-color: #fff;
+    color: var(--cor-texto);
+    text-decoration: none;
+}
+
+    .reservas-linha:hover {
+        outline: 2px solid var(--cor-primaria);
+    }
+
+@media (max-width: 760px) {
+    .reservas-linha { grid-template-columns: 1fr auto; }
+}

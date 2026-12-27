@@ -1,0 +1,54 @@
+﻿@page "/reservas"
+@* O histórico: todas as reservas do cliente, da mais recente para a mais antiga (a ordem vem da API). *@
+@attribute [Authorize]
+@inject IReservasApi ReservasApi
+
+<PageTitle>As minhas reservas · MyHotels</PageTitle>
+
+<Voltar />
+<h1>As minhas reservas</h1>
+
+@if (erro is not null)
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}
+else if (reservas is null)
+{
+    <Carregando Texto="A carregar as reservas..." />
+}
+else if (reservas.Count == 0)
+{
+    <p>Ainda não tens reservas. <a href="">Ver os alojamentos</a></p>
+}
+else
+{
+    <div class="reservas">
+        @foreach (var r in reservas)
+        {
+            <a class="reservas-linha" href="reservas/@r.Id">
+                <span>
+                    <strong>@r.Hotel</strong>
+                    <small class="d-block text-muted">Reserva @r.Id, feita a @Formatos.Quando(r.DataReserva)</small>
+                </span>
+                <span>@Formatos.Dia(r.DataEntrada) a @Formatos.Dia(r.DataSaida)</span>
+                <span>
+                    <EtiquetaEstado Estado="@r.Estado" />
+                    <small class="d-block">@(r.EstadoPagamento is null ? "Por pagar" : $"Pagamento: {r.EstadoPagamento}")</small>
+                </span>
+                <strong class="text-end">@Formatos.Euros(r.Total)</strong>
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private List<ReservaResumoDto>? reservas;
+    private string? erro;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var resultado = await ReservasApi.ListarAsync();
+        reservas = resultado.Dados;
+        erro = resultado.Mensagem;
+    }
+}

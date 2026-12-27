@@ -1,0 +1,25 @@
+﻿@* O botão ⓘ de um cartão: abre as características do alojamento num modal.
+   Cada botão tem o seu modal (estado "aberto" guardado aqui); o modal só é desenhado quando está aberto. *@
+
+<button type="button" class="botao-redondo" title="Ver características" @onclick="() => aberto = true">
+    <Icone Nome="info" Titulo="Ver características" />
+</button>
+
+<Modal Titulo="@Alojamento.Nome" Aberto="aberto" AoFechar="() => aberto = false">
+    <ChildContent>
+        <div class="info-imagem">
+            <ImagemCatalogo Imagem="Alojamento.Imagem" Alt="@Alojamento.Nome" />
+        </div>
+        <p>@Alojamento.Descricao</p>
+        <DadosAlojamento Alojamento="Alojamento" />
+    </ChildContent>
+    <Rodape>
+        <a class="btn btn-outline-secondary" href="alojamento/@Alojamento.Id">Ver datas e disponibilidade</a>
+    </Rodape>
+</Modal>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+
+    private bool aberto;
+}

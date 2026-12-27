@@ -1,0 +1,52 @@
+.cartao-friso {
+    position: relative;          /* a lupa fica presa ao canto do cartão */
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 3px solid transparent;
+    border-radius: 0.5rem;
+    background-color: var(--cor-friso);
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+
+    .cartao-friso:hover {
+        filter: brightness(1.08);
+    }
+
+    .cartao-friso.selecionado {
+        border-color: var(--cor-destaque);
+    }
+
+.cartao-friso-titulo {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.cartao-friso-imagem {
+    width: 100%;
+    height: 5.5rem;
+    margin-top: auto;            /* encosta ao fundo: nomes de 1 ou 2 linhas não desalinham as imagens */
+}
+
+.cartao-friso-subtitulo {
+    padding-right: 2rem;         /* espaço para a lupa */
+    font-size: 0.85rem;
+}
+
+.cartao-friso-lupa {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background-color: var(--cor-erro);
+}

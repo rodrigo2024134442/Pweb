@@ -1,0 +1,30 @@
+.alojamento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));   /* minmax(0, ...): a coluna nunca é mais larga do que o ecrã */
+    gap: 2rem;
+    align-items: start;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    background-color: #fff;
+}
+
+.alojamento-imagem {
+    height: 22rem;
+}
+
+.alojamento-datas {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--cor-primaria);
+}
+
+.alojamento-botoes {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 760px) {
+    .alojamento { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+    .alojamento-imagem { height: 14rem; }
+}

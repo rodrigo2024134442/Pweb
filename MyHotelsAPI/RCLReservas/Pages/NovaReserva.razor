@@ -1,0 +1,102 @@
+﻿@page "/reservas/nova"
+@* Finalizar: o resumo do carrinho, as observações e o botão Reservar.
+   [Authorize]: sem sessão, o Routes.razor manda para a página Entrar, e depois volta aqui.
+   Os preços do resumo são só para o cliente ver: quem os decide é a API, quando recebe o pedido. *@
+@attribute [Authorize]
+@inject ICarrinhoEstado Carrinho
+@inject IReservasApi ReservasApi
+@inject NavigationManager Navegacao
+
+<PageTitle>Finalizar reserva · MyHotels</PageTitle>
+
+<Voltar Href="carrinho" Texto="Voltar ao carrinho" />
+<h1>Finalizar reserva</h1>
+
+@if (erroCarregar is not null)
+{
+    <div class="alert alert-danger" role="alert">@erroCarregar</div>
+}
+else if (detalhe is null)
+{
+    <Carregando Texto="A preparar a reserva..." />
+}
+else if (detalhe.Itens.Count == 0)
+{
+    <p>O carrinho está vazio. <a href="">Ver os alojamentos</a></p>
+}
+else
+{
+    <section class="caixa">
+        <h2 class="h5">@Carrinho.Hotel!.Nome</h2>
+        <p>
+            De @Formatos.Dia(Carrinho.Entrada) a @Formatos.Dia(Carrinho.Saida)
+            (@Formatos.Conta(Carrinho.Noites, "noite", "noites")), @Formatos.Conta(Carrinho.Hospedes, "hóspede", "hóspedes")
+        </p>
+
+        @foreach (var item in detalhe.Itens)
+        {
+            <div class="d-flex justify-content-between">
+                <span>@item.Quantidade × @item.Alojamento.Nome</span>
+                <span>@Formatos.Euros(item.Subtotal)</span>
+            </div>
+        }
+        <div class="d-flex justify-content-between border-top mt-2 pt-2 fs-5 fw-bold">
+            <span>Total</span>
+            <span>@Formatos.Euros(detalhe.Total)</span>
+        </div>
+
+        <label class="form-label mt-3" for="observacoes">Observações <span class="text-muted">(opcional)</span></label>
+        <textarea id="observacoes" class="form-control" rows="3" maxlength="500" @bind="observacoes"
+                  placeholder="Por exemplo: chegada depois das 22h."></textarea>
+
+        @if (erro is not null)
+        {
+            <div class="alert alert-danger mt-3 mb-0" role="alert">@erro</div>
+        }
+
+        @* Desativado enquanto o pedido está a caminho: dois cliques não criam duas reservas. *@
+        <button type="button" class="btn btn-primary w-100 mt-3" disabled="@aEnviar" @onclick="ReservarAsync">
+            @(aEnviar ? "A reservar..." : "Reservar")
+        </button>
+        <p class="small text-muted mt-2 mb-0">O pagamento é no passo seguinte. A reserva fica pendente até o hotel a confirmar.</p>
+    </section>
+}
+
+@code {
+    private CarrinhoDetalhe? detalhe;
+    private string? erroCarregar;
+    private string? erro;
+    private string? observacoes;
+    private bool aEnviar;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var resultado = await Carrinho.ObterDetalheAsync();
+        detalhe = resultado.Dados;
+        erroCarregar = resultado.Mensagem;
+    }
+
+    private async Task ReservarAsync()
+    {
+        if (aEnviar)
+            return;
+        aEnviar = true;
+        erro = null;
+
+        var resultado = await ReservasApi.CriarAsync(new CriarReservaDto(
+            Carrinho.Entrada, Carrinho.Saida, Carrinho.Hospedes, observacoes,
+            detalhe!.Itens.Select(i => new CriarReservaItemDto(i.Alojamento.Id, i.Quantidade)).ToList()));
+
+        if (!resultado.Sucesso)
+        {
+            // Por exemplo: "Só há 2 unidade(s) de "Suite Júnior" nestas datas."
+            erro = resultado.Mensagem;
+            aEnviar = false;
+            return;
+        }
+
+        // Primeiro sai-se da página, e só depois se esvazia o carrinho (se não, esta página ainda piscava "vazio").
+        Navegacao.NavigateTo($"reservas/{resultado.Dados!.Id}?nova=true");
+        await Carrinho.EsvaziarAsync();
+    }
+}

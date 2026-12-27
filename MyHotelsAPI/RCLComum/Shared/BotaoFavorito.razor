@@ -1,0 +1,35 @@
+﻿@* O coração de um alojamento: ♡ (não é favorito) ou ♥ (é). Clicar troca.
+   Componente "com comportamento": pede o IFavoritosEstado e ouve o evento Mudou,
+   para se atualizar sozinho quando o mesmo alojamento muda noutro sítio do ecrã. *@
+@implements IDisposable
+@inject IFavoritosEstado Favoritos
+@inject INotificacoes Notificacoes
+
+<button type="button" class="botao-redondo botao-favorito @(eFavorito ? "ativo" : "")"
+        title="@(eFavorito ? "Tirar dos favoritos" : "Juntar aos favoritos")" @onclick="AlternarAsync">
+    <Icone Nome="@(eFavorito ? "coracao-cheio" : "coracao")" Titulo="Favorito" />
+</button>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+
+    private bool eFavorito => Favoritos.EFavorito(Alojamento.Id);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Favoritos.Mudou += Atualizar;
+        await Favoritos.CarregarAsync();
+    }
+
+    private async Task AlternarAsync()
+    {
+        if (await Favoritos.AlternarAsync(Alojamento.Id))
+            Notificacoes.Sucesso($"{Alojamento.Nome} juntou-se aos favoritos.");
+        else
+            Notificacoes.Info($"{Alojamento.Nome} saiu dos favoritos.");
+    }
+
+    private void Atualizar() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Favoritos.Mudou -= Atualizar;
+}

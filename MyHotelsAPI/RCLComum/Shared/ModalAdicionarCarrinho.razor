@@ -1,0 +1,89 @@
+﻿@* O modal do BotaoCarrinho: quantas unidades, e confirmar.
+   - Já está no carrinho: começa na quantidade que lá está, e aparece o botão "Remover".
+   - O carrinho é de outro hotel: explica a regra e oferece começar de novo com este hotel. *@
+@inject ICarrinhoEstado Carrinho
+@inject INotificacoes Notificacoes
+
+<Modal Titulo="@Alojamento.Nome" Aberto="Aberto" AoFechar="AoFechar">
+    <ChildContent>
+        <div class="adicionar">
+            <div class="adicionar-imagem">
+                <ImagemCatalogo Imagem="Alojamento.Imagem" Alt="@Alojamento.Nome" />
+            </div>
+            <div>
+                <p class="mb-1"><Preco Valor="Alojamento.Preco" /></p>
+                <p class="text-muted">@Alojamento.Hotel.Nome · até @Formatos.Conta(Alojamento.Capacidade, "hóspede", "hóspedes") por unidade</p>
+                <SeletorQuantidade @bind-Valor="quantidade" Maximo="Alojamento.Unidades" />
+                <p class="adicionar-subtotal">
+                    @Formatos.Euros(Alojamento.Preco * quantidade * Carrinho.Noites) por @Formatos.Conta(Carrinho.Noites, "noite", "noites")
+                </p>
+                <p class="small text-muted mb-0">
+                    De @Formatos.Dia(Carrinho.Entrada) a @Formatos.Dia(Carrinho.Saida). As datas mudam-se no carrinho.
+                </p>
+            </div>
+        </div>
+        @if (!Carrinho.MesmoHotel(Alojamento))
+        {
+            <div class="alert alert-warning mt-3 mb-0" role="alert">
+                Uma reserva é de um só hotel, e o teu carrinho é do <strong>@Carrinho.Hotel!.Nome</strong>.
+                Para juntares este alojamento, o carrinho tem de ser esvaziado.
+            </div>
+        }
+    </ChildContent>
+    <Rodape>
+        @if (jaTem > 0)
+        {
+            @* me-auto (Bootstrap): empurra este botão para a esquerda, longe dos outros dois. *@
+            <button type="button" class="btn btn-outline-danger me-auto" @onclick="RemoverAsync">Remover</button>
+        }
+        <button type="button" class="btn btn-secondary" @onclick="AoFechar">Cancelar</button>
+        <button type="button" class="btn btn-primary" @onclick="ConfirmarAsync">
+            @(!Carrinho.MesmoHotel(Alojamento) ? "Esvaziar e juntar este" : jaTem > 0 ? "Atualizar" : "Pôr no carrinho")
+        </button>
+    </Rodape>
+</Modal>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+    [Parameter] public bool Aberto { get; set; }
+    [Parameter] public EventCallback AoFechar { get; set; }
+
+    private int quantidade = 1;
+    private int jaTem;
+    private bool estavaAberto;
+
+    // Cada vez que o modal ABRE: vê o que já está no carrinho.
+    protected override void OnParametersSet()
+    {
+        if (Aberto && !estavaAberto)
+        {
+            jaTem = Carrinho.QuantidadeDe(Alojamento.Id);
+            quantidade = Math.Clamp(jaTem, 1, Math.Max(1, Alojamento.Unidades));
+        }
+        estavaAberto = Aberto;
+    }
+
+    private async Task ConfirmarAsync()
+    {
+        // O botão dizia "Esvaziar e juntar este": o cliente já confirmou.
+        if (!Carrinho.MesmoHotel(Alojamento))
+            await Carrinho.EsvaziarAsync();
+
+        var resultado = await Carrinho.DefinirAsync(Alojamento, quantidade);
+        if (!resultado.Sucesso)
+        {
+            Notificacoes.Erro(resultado.Mensagem!);
+            return;
+        }
+
+        Notificacoes.Sucesso($"No carrinho: {quantidade} × {Alojamento.Nome}.");
+        await AoFechar.InvokeAsync();
+    }
+
+    private async Task RemoverAsync()
+    {
+        await Carrinho.RemoverAsync(Alojamento.Id);
+        Notificacoes.Info($"{Alojamento.Nome} saiu do carrinho.");
+        await AoFechar.InvokeAsync();
+    }
+}

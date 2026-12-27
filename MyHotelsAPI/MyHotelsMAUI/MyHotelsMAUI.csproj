@@ -72,4 +72,9 @@
       <ProjectReference Include="..\RCLReservas\RCLReservas.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Components\Pages\" />
+      <Folder Include="wwwroot\images\" />
+    </ItemGroup>
+
 </Project>

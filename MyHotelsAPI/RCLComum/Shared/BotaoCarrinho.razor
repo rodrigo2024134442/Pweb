@@ -1,0 +1,32 @@
+﻿@* O botão do carrinho de um alojamento: abre o modal para escolher quantas unidades.
+   Desativado (com o motivo) se o alojamento for só para consulta.
+   Se já estiver no carrinho, o botão fica marcado. *@
+@implements IDisposable
+@inject ICarrinhoEstado Carrinho
+
+<button type="button" class="botao-redondo botao-carrinho @(noCarrinho ? "ativo" : "")"
+        title="@titulo" disabled="@(!Alojamento.ParaReserva)" @onclick="() => aberto = true">
+    <Icone Nome="carrinho" Titulo="@titulo" />
+</button>
+
+<ModalAdicionarCarrinho Alojamento="Alojamento" Aberto="aberto" AoFechar="() => aberto = false" />
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+
+    private bool aberto;
+    private bool noCarrinho => Carrinho.QuantidadeDe(Alojamento.Id) > 0;
+    private string titulo => !Alojamento.ParaReserva ? "Só para consulta"
+                           : noCarrinho ? "Já está no carrinho: mudar a quantidade"
+                           : "Pôr no carrinho";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Carrinho.Mudou += Atualizar;
+        await Carrinho.CarregarAsync();
+    }
+
+    private void Atualizar() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Carrinho.Mudou -= Atualizar;
+}

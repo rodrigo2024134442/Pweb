@@ -1,0 +1,8 @@
+﻿@* As estrelas de um hotel: ★★★★
+   Uso: <Estrelas Numero="hotel.Estrelas" /> *@
+
+<span class="estrelas" role="img" aria-label="@Numero estrelas">@(new string('★', Numero))</span>
+
+@code {
+    [Parameter] public int Numero { get; set; }
+}

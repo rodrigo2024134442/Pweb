@@ -1,0 +1,32 @@
+﻿@* Um alojamento no 3.º friso (e nos Favoritos): o nome e o preço em cima, a imagem, o ♡ ao lado,
+   e por baixo os botões ⓘ e carrinho. Sem caixa à volta, como nas figuras do enunciado.
+   Recebe o alojamento e desenha-o; não fala com a API.
+   Os botões ♡ e carrinho têm comportamento próprio (cada um pede o seu serviço de estado). *@
+
+<article class="cartao-alojamento">
+    <header class="cartao-alojamento-topo">
+        <span class="cartao-alojamento-nome">@Alojamento.Nome</span>
+        <Preco Valor="Alojamento.Preco" />
+        <small>@Alojamento.Hotel.Nome</small>
+    </header>
+
+    <div class="cartao-alojamento-corpo">
+        <a class="cartao-alojamento-imagem" href="alojamento/@Alojamento.Id">
+            <ImagemCatalogo Imagem="Alojamento.Imagem" Alt="@Alojamento.Nome" />
+        </a>
+        <div class="cartao-alojamento-botoes">
+            <BotaoFavorito Alojamento="Alojamento" />
+            <BotaoInfo Alojamento="Alojamento" />
+            <BotaoCarrinho Alojamento="Alojamento" />
+        </div>
+    </div>
+
+    @if (!Alojamento.ParaReserva)
+    {
+        <span class="cartao-alojamento-aviso">Só para consulta</span>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public AlojamentoDto Alojamento { get; set; } = default!;
+}
