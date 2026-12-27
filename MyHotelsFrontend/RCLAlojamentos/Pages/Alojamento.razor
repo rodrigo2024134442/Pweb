@@ -4,6 +4,8 @@
    As datas são as do carrinho: mudá-las aqui muda-as lá. *@
 @inject ICatalogoApi Catalogo
 @inject ICarrinhoEstado Carrinho
+@inject INotificacoes Notificacoes
+@inject NavigationManager Navegacao
 
 <PageTitle>@(alojamento?.Nome ?? "Alojamento") · MyHotels</PageTitle>
 
@@ -54,7 +56,15 @@ else
             <div class="alojamento-botoes">
                 <BotaoFavorito Alojamento="alojamento" />
                 <BotaoCarrinho Alojamento="alojamento" />
+                @if (alojamento.ParaReserva)
+                {
+                    <button type="button" class="btn btn-primary ms-auto" @onclick="ReservarAgoraAsync">Reservar agora</button>
+                }
             </div>
+
+            @* Só abre se o carrinho for de outro hotel: explica a regra e, ao confirmar, segue para o carrinho. *@
+            <ModalAdicionarCarrinho Alojamento="alojamento" Aberto="outroHotel" IrParaCarrinho="true"
+                                    AoFechar="() => outroHotel = false" />
         </div>
     </article>
 }
@@ -66,6 +76,7 @@ else
     private DisponibilidadeDto? disponibilidade;
     private string? erro;
     private string? erroDisponibilidade;
+    private bool outroHotel;
 
     // OnParametersSetAsync e não OnInitializedAsync: de um alojamento para outro,
     // o Blazor reutiliza a página e só muda o Id.
@@ -84,6 +95,27 @@ else
         alojamento = resultado.Dados;
         await Carrinho.CarregarAsync();
         await VerDisponibilidadeAsync();
+    }
+
+    // "Reservar agora": põe 1 unidade no carrinho (se ainda lá não estiver) e abre o carrinho.
+    private async Task ReservarAgoraAsync()
+    {
+        if (!Carrinho.MesmoHotel(alojamento!))
+        {
+            outroHotel = true;
+            return;
+        }
+
+        if (Carrinho.QuantidadeDe(alojamento!.Id) == 0)
+        {
+            var resultado = await Carrinho.DefinirAsync(alojamento, 1);
+            if (!resultado.Sucesso)
+            {
+                Notificacoes.Erro(resultado.Mensagem!);
+                return;
+            }
+        }
+        Navegacao.NavigateTo("carrinho");
     }
 
     private async Task VerDisponibilidadeAsync()

@@ -18,9 +18,13 @@
 @typeparam TItem
 
 <section class="carrossel">
-    @if (Titulo is not null)
+    @if (Titulo is not null || Acao is not null)
     {
-        <h2 class="carrossel-titulo">@Titulo</h2>
+        @* O título à esquerda e, à direita, um botão de quem usa o carrossel (por exemplo "Ver todos"). *@
+        <div class="carrossel-cabecalho">
+            <h2 class="carrossel-titulo">@Titulo</h2>
+            @Acao
+        </div>
     }
 
     @if (Itens.Count == 0)
@@ -73,6 +77,9 @@
 
     // Título por cima (opcional).
     [Parameter] public string? Titulo { get; set; }
+
+    // Um botão por cima, do lado direito (opcional).
+    [Parameter] public RenderFragment? Acao { get; set; }
 
     // O que aparece se a lista vier vazia (opcional).
     [Parameter] public RenderFragment? Vazio { get; set; }

@@ -1,4 +1,4 @@
-/* CSS isolado: só se aplica à Home. */
+﻿/* CSS isolado: só se aplica à Home. */
 
 /* O cabeçalho com o logótipo: preto, da largura do conteúdo, com a linha dourada da marca. */
 .home-cabecalho {
@@ -19,9 +19,9 @@
         height: auto;
     }
 
-/* "Ver todos os alojamentos": aparece quando há um hotel ou uma categoria escolhidos. */
-.home-limpar {
-    margin-bottom: 0.5rem;
+/* "Ver todos" / "Ver todas": por cima de cada friso, à direita, quando há um cartão escolhido nesse friso. */
+.home-ver-todos {
+    flex-shrink: 0;
     padding: 0.3rem 0.8rem;
     border: 1px solid var(--cor-destaque);
     border-radius: 1rem;
@@ -31,7 +31,7 @@
     cursor: pointer;
 }
 
-    .home-limpar:hover {
+    .home-ver-todos:hover {
         background-color: var(--cor-destaque);
         color: #0d0d0d;
     }

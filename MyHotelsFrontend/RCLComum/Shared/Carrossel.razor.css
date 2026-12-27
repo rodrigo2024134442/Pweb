@@ -1,4 +1,4 @@
-/* Quantos elementos se veem de cada vez: muda com a largura do ecrã. */
+﻿/* Quantos elementos se veem de cada vez: muda com a largura do ecrã. */
 .carrossel {
     --visiveis: 3;
     --espaco: 1rem;
@@ -17,13 +17,21 @@
     .carrossel { --visiveis: 5; }
 }
 
+.carrossel-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
 .carrossel-titulo {
     font-family: var(--letra-titulos);
     font-weight: 600;
     font-size: 1.35rem;
     padding-left: 0.6rem;
     border-left: 4px solid var(--cor-destaque);   /* a marca dourada à esquerda de cada título */
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
 }
 
 .carrossel-corpo {

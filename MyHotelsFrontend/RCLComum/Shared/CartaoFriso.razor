@@ -2,7 +2,7 @@
    como nas figuras do enunciado. Serve para os dois, por isso recebe textos e não um HotelDto ou um CategoriaDto.
    É um componente "de apresentação": não fala com a API. Clicar avisa a Home, que filtra os alojamentos. *@
 
-<button type="button" class="cartao-friso @(Selecionado ? "selecionado" : "")" aria-pressed="@(Selecionado ? "true" : "false")" @onclick="AoClicar">
+<button type="button" class="cartao-friso @(Selecionado ? "selecionado" : "") @(Apagado ? "apagado" : "")" aria-pressed="@(Selecionado ? "true" : "false")" @onclick="AoClicar">
     <span class="cartao-friso-titulo">@Titulo</span>
     <span class="cartao-friso-imagem">
         <ImagemCatalogo Imagem="Imagem" Alt="" PorOmissao="@PorOmissao" />
@@ -20,7 +20,10 @@
     [Parameter] public byte[]? Imagem { get; set; }
     [Parameter] public string PorOmissao { get; set; } = Recursos.SemImagem;
 
-    // O cartão escolhido fica com um contorno laranja.
+    // O cartão escolhido fica com um contorno dourado.
     [Parameter] public bool Selecionado { get; set; }
+
+    // Há outro cartão escolhido neste friso: este fica a preto e branco e mais claro.
+    [Parameter] public bool Apagado { get; set; }
     [Parameter] public EventCallback AoClicar { get; set; }
 }
