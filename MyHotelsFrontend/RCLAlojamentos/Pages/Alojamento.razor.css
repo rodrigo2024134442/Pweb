@@ -1,4 +1,4 @@
-.alojamento {
+﻿.alojamento {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));   /* minmax(0, ...): a coluna nunca é mais larga do que o ecrã */
     gap: 2rem;
@@ -20,6 +20,7 @@
 
 .alojamento-botoes {
     display: flex;
+    align-items: center;
     gap: 0.5rem;
     margin-top: 1rem;
 }

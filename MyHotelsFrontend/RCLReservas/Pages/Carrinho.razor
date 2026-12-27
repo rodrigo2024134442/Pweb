@@ -25,7 +25,9 @@ else if (detalhe.Itens.Count == 0)
 }
 else
 {
-    <h2 class="h5">@Estado.Hotel!.Nome</h2>
+    @* O nome do hotel vem da lista que está desenhada, e não do Estado: ao remover o último alojamento,
+       o Estado fica sem hotel antes de a lista ser recarregada (era aqui o NullReferenceException). *@
+    <h2 class="h5">@detalhe.Itens[0].Alojamento.Hotel.Nome</h2>
     <EscolherEstadia AoMudar="CarregarAsync" />
 
     <div class="carrinho">

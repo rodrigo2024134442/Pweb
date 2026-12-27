@@ -1,4 +1,4 @@
-@page "/"
+﻿@page "/"
 @* A Home das figuras do enunciado, com três frisos:
      1. os hotéis (escolher um mostra os alojamentos dele);
      2. as categorias (escolher uma mostra os alojamentos dela);
@@ -28,25 +28,34 @@ else if (alojamentos is null)
 }
 else
 {
+    @* Clicar escolhe o hotel (os outros ficam a preto e branco); clicar outra vez no mesmo, ou em "Ver todos", volta a mostrar todos. *@
     <Carrossel Itens="hoteis" Titulo="Hotéis">
+        <Acao>
+            @if (hotelId != 0)
+            {
+                <button type="button" class="home-ver-todos" @onclick="() => hotelId = 0">Ver todos</button>
+            }
+        </Acao>
         <ItemTemplate Context="hotel">
-            @* Clicar escolhe o hotel; clicar outra vez no mesmo volta a mostrar todos. *@
             <CartaoFriso Titulo="@hotel.Nome" Subtitulo="@hotel.Morada.Cidade" Imagem="hotel.Imagem"
-                         Selecionado="hotel.Id == hotelId" AoClicar="() => hotelId = hotelId == hotel.Id ? 0 : hotel.Id" />
+                         Selecionado="hotel.Id == hotelId" Apagado="hotelId != 0 && hotel.Id != hotelId"
+                         AoClicar="() => hotelId = hotelId == hotel.Id ? 0 : hotel.Id" />
         </ItemTemplate>
     </Carrossel>
 
     <Carrossel Itens="categorias" Titulo="Categorias">
+        <Acao>
+            @if (categoriaId != 0)
+            {
+                <button type="button" class="home-ver-todos" @onclick="() => categoriaId = 0">Ver todas</button>
+            }
+        </Acao>
         <ItemTemplate Context="categoria">
             <CartaoFriso Titulo="@categoria.Nome" Imagem="categoria.Imagem"
-                         Selecionado="categoria.Id == categoriaId" AoClicar="() => categoriaId = categoriaId == categoria.Id ? 0 : categoria.Id" />
+                         Selecionado="categoria.Id == categoriaId" Apagado="categoriaId != 0 && categoria.Id != categoriaId"
+                         AoClicar="() => categoriaId = categoriaId == categoria.Id ? 0 : categoria.Id" />
         </ItemTemplate>
     </Carrossel>
-
-    @if (hotelId != 0 || categoriaId != 0)
-    {
-        <button type="button" class="home-limpar" @onclick="() => { hotelId = 0; categoriaId = 0; }">✕ Ver todos os alojamentos</button>
-    }
 
     @* @key: quando o filtro muda, o Blazor cria um carrossel novo, que começa no primeiro alojamento. *@
     <Carrossel @key="(hotelId, categoriaId)" Itens="Visiveis" MostrarIndicadores="true" Titulo="@titulo">

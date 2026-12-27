@@ -3,6 +3,7 @@
    - O carrinho é de outro hotel: explica a regra e oferece começar de novo com este hotel. *@
 @inject ICarrinhoEstado Carrinho
 @inject INotificacoes Notificacoes
+@inject NavigationManager Navegacao
 
 <Modal Titulo="@Alojamento.Nome" Aberto="Aberto" AoFechar="AoFechar">
     <ChildContent>
@@ -48,6 +49,9 @@
     [Parameter] public bool Aberto { get; set; }
     [Parameter] public EventCallback AoFechar { get; set; }
 
+    // Aberto pelo "Reservar agora": depois de confirmar, abre o carrinho.
+    [Parameter] public bool IrParaCarrinho { get; set; }
+
     private int quantidade = 1;
     private int jaTem;
     private bool estavaAberto;
@@ -78,6 +82,8 @@
 
         Notificacoes.Sucesso($"No carrinho: {quantidade} × {Alojamento.Nome}.");
         await AoFechar.InvokeAsync();
+        if (IrParaCarrinho)
+            Navegacao.NavigateTo("carrinho");
     }
 
     private async Task RemoverAsync()

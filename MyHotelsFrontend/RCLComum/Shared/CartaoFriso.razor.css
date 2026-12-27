@@ -1,4 +1,4 @@
-.cartao-friso {
+﻿.cartao-friso {
     position: relative;          /* a lupa fica presa ao canto do cartão */
     display: flex;
     flex-direction: column;
@@ -13,7 +13,18 @@
     color: #fff;
     text-align: left;
     cursor: pointer;
+    transition: filter 0.2s, opacity 0.2s;
 }
+
+    /* Os cartões que não estão escolhidos (quando há um escolhido): a preto e branco. */
+    .cartao-friso.apagado {
+        filter: grayscale(1);
+        opacity: 0.5;
+    }
+
+        .cartao-friso.apagado:hover {
+            opacity: 0.8;
+        }
 
     .cartao-friso:hover {
         border-color: rgba(201, 162, 39, 0.55);

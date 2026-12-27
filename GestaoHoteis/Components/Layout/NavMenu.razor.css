@@ -95,6 +95,9 @@
         align-items: center;
         line-height: 2.6rem;
         width: 100%;
+        /* A altura é fixa: um texto em 2 linhas ficava por cima da entrada seguinte ("Preços e stocks"). */
+        white-space: nowrap;
+        overflow: hidden;
     }
 
 /* A entrada da página atual fica realçada a dourado (o NavLink põe-lhe a classe active). */

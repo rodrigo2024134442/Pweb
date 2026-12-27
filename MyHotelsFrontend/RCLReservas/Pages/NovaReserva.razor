@@ -27,7 +27,8 @@ else if (detalhe.Itens.Count == 0)
 else
 {
     <section class="caixa">
-        <h2 class="h5">@Carrinho.Hotel!.Nome</h2>
+        @* Da lista desenhada, e não do Carrinho: ao reservar, o carrinho esvazia-se antes de a página mudar. *@
+        <h2 class="h5">@detalhe.Itens[0].Alojamento.Hotel.Nome</h2>
         <p>
             De @Formatos.Dia(Carrinho.Entrada) a @Formatos.Dia(Carrinho.Saida)
             (@Formatos.Conta(Carrinho.Noites, "noite", "noites")), @Formatos.Conta(Carrinho.Hospedes, "hóspede", "hóspedes")

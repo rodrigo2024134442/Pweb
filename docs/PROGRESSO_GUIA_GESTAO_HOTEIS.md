@@ -16,10 +16,10 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 
 | | |
 |---|---|
-| **Passo atual** | Gestão feita até à secção 8 (a 9 e a 10 ficam para o final do trabalho); **API feita e testada** (falta o Postman, 3.c; o Dev Tunnel está feito); **frontend até à secção 10 feito e testado na Web**; a seguir: o MAUI (secção 11). Entrega: **28 de dezembro de 2026** |
-| **Próximo passo** | Marco: correr o MAUI em Windows Machine no Visual Studio (API na solução `MyHotelsAPI`, MAUI na `MyHotelsFrontend`) e o roteiro (secção 12) no MAUI, depois commit; Rodrigo: relatório e testes finais |
-| **Última atualização** | 2026-12-27 (frontend, secção 11; sessão 10) |
-| **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), criada e com os dados de exemplo |
+| **Passo atual** | **Tudo feito e testado**: Gestão, API e frontend (Web e MAUI). O roteiro do cliente (frontend, secção 12.a) passou na Web (Rodrigo), em Windows, no emulador Android e num emulador de tablet (Marco), estes dois pelo Dev Tunnel. Entrega: **28 de dezembro de 2026** |
+| **Próximo passo** | Marco: commit e push das correções dos testes; copiar o `.mdf`/`.ldf`; montar o ZIP e confirmar que compila depois de descompactado. Rodrigo: fechar o relatório (falta a parte do MAUI, com o resultado dos testes) e o PDF |
+| **Última atualização** | 2026-12-27 (testes do MAUI e correções; sessão 10, secção 9) |
+| **Base de dados** | `MyHotelsPWeb` (SQL Server LocalDB), com os dados de exemplo e os dados criados nos testes. **Decidido a 2026-12-27 (Marco): vai assim no ZIP, sem recriar** |
 | **Projeto criado para** | SQL Server LocalDB (a pasta `Data/Migrations` do template fica) |
 
 > Atualizar esta caixa sempre que um passo muda de estado.
@@ -36,6 +36,9 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 - [ ] Contar ao colega as decisões da V2 e a nova organização em duas soluções.
 - [x] Divisão do resto do trabalho proposta pelo Rodrigo (2026-12-25), **aceite pelo Marco a 2026-12-26**: Rodrigo fica com a API, o frontend das secções 6 a 10, o relatório e o PDF; o Marco com o frontend das secções 1 a 5 e 11, os testes da Gestão (secção 10), a base de dados e o ZIP.
 - [ ] A API arranca em `https://localhost:7046` (porta do `launchSettings.json`, que vai no Git): é a que o frontend usa no `AppConfig` (passo 4.e), ou o endereço do túnel.
+- [x] **ZIP** (Marco, 2026-12-27): `MarcoMarcelo2024114817_RodrigoBeja2024134442_TP20262027.zip` em `Desktop\PWEB\TP`, feito com `git archive` (sem `bin`, `obj`, `.vs` e `Chaves`) e com a BD em `MyHotels/BaseDados`. Descompactado, as 4 soluções compilam com 0 erros e 0 avisos (o Android só num caminho curto, erro APT2098). **Falta juntar o relatório e o PDF.**
+- [ ] **Moodle** com erro de base de dados (2026-12-27): se continuar, tirar print com a hora visível.
+- [x] **Dev Tunnel novo** (2026-12-27, Marco): persistente e **público**, da conta do Marco; o endereço está no `AppConfig.ApiUrlTunel`. Cada um usa o seu túnel (ver a sessão 10, secção 9).
 - [ ] **Reler o porquê de cada entidade** (guia: secção 2.1 e blocos "Porquê" das secções 2.2 e 2.3), a pensar na defesa.
 
 > Quando um lembrete estiver resolvido, marcar `[x]` e escrever a decisão no registo da sessão em que foi tomada.

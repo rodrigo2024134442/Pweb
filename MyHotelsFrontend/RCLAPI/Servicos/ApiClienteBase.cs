@@ -80,6 +80,13 @@ public abstract class ApiClienteBase(IHttpClientFactory fabrica, ISessaoUtilizad
             // Chegou uma resposta, mas o JSON não é o que esperávamos.
             return Falha<T>(MensagensErro.RespostaInvalida);
         }
+        catch (Exception)
+        {
+            // No Android, o HttpClient usa a rede do Java: uma falha de ligação pode chegar como uma exceção
+            // do Java (Java.IO.IOException, Java.Net.SocketException, Javax.Net.Ssl...) e não como HttpRequestException.
+            // Sem este catch, a página rebentava ("Ocorreu um erro inesperado") em vez de mostrar a mensagem.
+            return Falha<T>(MensagensErro.SemLigacao);
+        }
     }
 
     // Cria o pedido a partir da receita e, se houver token, junta o header Authorization.
