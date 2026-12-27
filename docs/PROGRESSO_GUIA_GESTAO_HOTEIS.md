@@ -36,7 +36,7 @@ Todos seguem a **versão 2 do enunciado** (sessão 03): o que a V2 deixou de ped
 - [ ] Contar ao colega as decisões da V2 e a nova organização em duas soluções.
 - [x] Divisão do resto do trabalho proposta pelo Rodrigo (2026-12-25), **aceite pelo Marco a 2026-12-26**: Rodrigo fica com a API, o frontend das secções 6 a 10, o relatório e o PDF; o Marco com o frontend das secções 1 a 5 e 11, os testes da Gestão (secção 10), a base de dados e o ZIP.
 - [ ] A API arranca em `https://localhost:7046` (porta do `launchSettings.json`, que vai no Git): é a que o frontend usa no `AppConfig` (passo 4.e), ou o endereço do túnel.
-- [x] **ZIP** (Marco, 2026-12-27): `MarcoMarcelo2024114817_RodrigoBeja2024134442_TP20262027.zip` em `Desktop\PWEB\TP`, feito com `git archive` (sem `bin`, `obj`, `.vs` e `Chaves`) e com a BD em `MyHotels/BaseDados`. Descompactado, as 4 soluções compilam com 0 erros e 0 avisos (o Android só num caminho curto, erro APT2098). **Falta juntar o relatório e o PDF.**
+- [x] **ZIP** (Marco, 2026-12-27): `MarcoMarcelo2024114817_RodrigoCosta2024134442_TP20262027.zip` em `Desktop\PWEB\TP`, feito com `git archive` (sem `bin`, `obj`, `.vs` e `Chaves`) e com a BD em `MyHotels/BaseDados`. Descompactado, as 4 soluções compilam com 0 erros e 0 avisos (o Android só num caminho curto, erro APT2098). **Falta juntar o relatório e o PDF.**
 - [ ] **Moodle** com erro de base de dados (2026-12-27): se continuar, tirar print com a hora visível.
 - [x] **Dev Tunnel novo** (2026-12-27, Marco): persistente e **público**, da conta do Marco; o endereço está no `AppConfig.ApiUrlTunel`. Cada um usa o seu túnel (ver a sessão 10, secção 9).
 - [ ] **Reler o porquê de cada entidade** (guia: secção 2.1 e blocos "Porquê" das secções 2.2 e 2.3), a pensar na defesa.
